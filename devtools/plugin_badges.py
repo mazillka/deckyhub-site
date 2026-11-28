@@ -4,7 +4,7 @@ import re
 from html import escape
 
 from page_text import compact
-from plugin_data import new_project, store_activity, valid_count
+from plugin_data import new_project, self_update_hint, store_activity, valid_count
 from scan_format import (
     SCAN_LABELS,
     SCAN_RESULTS,
@@ -39,6 +39,12 @@ def badges_of(
     if new_project(stats):
         background.append(
             '<li><span class="badge new">New project</span> This plugin\'s GitHub repository was created less than 30 days ago. That says nothing about its quality or safety.</li>'
+        )
+    if self_update_hint(stats):
+        places = ", ".join(str(place) for place in stats.get("selfUpdateSigns") or [])
+        where = f" Matched at: {escape(places)} (default branch)." if places else ""
+        root.append(
+            f'<li><span class="badge root">Self-update signs</span> {escape(self_update_hint(stats))}{where}</li>'
         )
     if stats.get("fork"):
         background.append(
@@ -156,6 +162,8 @@ def flags_of(
         flags.append('<span class="flag-store">In Decky store</span>')
     if stats.get("root"):
         flags.append('<span class="flag-warn">⚠ Root</span>')
+    if self_update_hint(stats):
+        flags.append('<span class="flag-warn">⚠ Self-update signs</span>')
     channels = (scans.get("stable"), scans.get("prerelease"))
     source_mismatch_found = any(channel and source_mismatch(channel) for channel in channels)
     if (
