@@ -6,7 +6,7 @@ from html import escape
 from page_shell import SITE, PageSpec, json_ld, page
 from page_text import compact, fit, owner_of, slug
 from plugin_badges import NOT_REVIEWED, flags_of
-from plugin_data import total_downloads
+from plugin_data import store_only, total_downloads
 
 # What the numbers on a card mean. The long tooltip is repeated on every card of the home page's short list; the
 # catalog and the category pages say it once above their cards instead of 600 times.
@@ -39,7 +39,7 @@ def card(app: dict, data: dict, prefix: str = "/plugins/", tip: bool = False) ->
     return (
         f'<a class="app" href="{prefix}{escape(app["id"])}.html" data-repo="{repo}" data-cat="{slug(app["category"])}"{in_store}{updated}>'
         f"<small>{escape(app['category'])}</small><strong>{escape(app.get('title') or app['name'])}</strong><p>{escape(description)}</p>"
-        f'<span class="meta">{meta}</span><span class="flags">{flags_of(stats, scans, data.get("reports"), data.get("vt"), bool(app.get("store")))}</span></a>'
+        f'<span class="meta">{meta}</span><span class="flags">{flags_of(stats, scans, data.get("reports"), data.get("vt"), store_only(app))}</span></a>'
     )
 
 

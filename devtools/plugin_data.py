@@ -69,6 +69,11 @@ def valid_count(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= MAX_SAFE_COUNT
 
 
+def store_only(app: dict) -> bool:
+    """Nothing is offered from GitHub: the registry's `store` without `githubUpdates`."""
+    return app.get("store") is True and app.get("githubUpdates") is not True
+
+
 def store_activity(stats: dict) -> int | None:
     """New counters require both valid lists; fall back to the legacy store download count."""
     store = stats.get("store") or {}
