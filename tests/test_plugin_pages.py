@@ -109,6 +109,14 @@ class PluginPageTests(unittest.TestCase):
             self.assertIn("from the Decky store", summary)
             self.assertNotIn("DeckyHub", summary)
 
+    def test_a_store_entry_that_allows_github_keeps_the_github_page_and_says_the_store_is_the_default(self):
+        shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
+        app = {**APP, "store": True, "githubUpdates": True}
+        page = plugin_pages.plugin_page(shell, app, {}, {}, {}, [app])
+        self.assertIn("updates it from there by default", page)
+        self.assertIn("Install with DeckyHub", page)
+        self.assertNotIn("offers no GitHub download", page)
+
     def test_related_links_follow_the_plugin_so_they_spread_over_the_category(self):
         shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
         apps = [{**APP, "id": f"p{n}", "name": f"P{n}", "repo": f"o{n}/r"} for n in range(10)]
