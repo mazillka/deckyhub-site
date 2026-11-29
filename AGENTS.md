@@ -4,6 +4,10 @@ This file provides guidance to coding agents (including Claude Code) working in 
 
 Repository skills live only in `.agents/skills/`; `.claude/skills` is a symlink to it for Claude Code (on Windows, run `git config core.symlinks true` before checking out). Edit them there; apply a skill when it is relevant to the task.
 
+## User choice
+
+**The user decides** (the [user-choice skill](.agents/skills/user-choice/SKILL.md)): checks report signs, never verdicts, and every install or update says what, from where and at what risk. Follow it before changing badges, warnings, checks, confirmations or update sources.
+
 ## What this is
 
 [deckyhub.com](https://deckyhub.com/), the website of [DeckyHub](https://github.com/mazillka/deckyhub-plugin). The layout and the commands to build and test are in [README.md](README.md).
