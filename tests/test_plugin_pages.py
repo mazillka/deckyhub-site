@@ -518,6 +518,25 @@ class PluginPageTests(unittest.TestCase):
             "New project", plugin_pages.flags_of({**fresh, "store": {"downloads": 1}}, {}, store_only=True)
         )
 
+    def test_a_self_updater_gets_a_badge_that_says_how_and_more_with_root(self):
+        own = {"selfUpdate": "own", "root": True}
+        badges = "".join(plugin_pages.badges_of(own, {}, {}))
+        self.assertIn('<span class="badge root">Self-update signs</span>', badges)
+        self.assertIn("asks to run as root", badges)
+        self.assertIn(
+            "Matched at: main.py:42",
+            "".join(plugin_pages.badges_of({**own, "selfUpdateSigns": ["main.py:42"]}, {}, {})),
+        )
+        self.assertIn("new release of itself", plugin_data.self_update_hint({"selfUpdate": "decky", "root": True}))
+        self.assertIn("⚠ Self-update signs", plugin_pages.flags_of(own, {}))
+        for stats in ({}, {"selfUpdate": "something-new"}):
+            self.assertNotIn(
+                "Self-update signs", plugin_pages.flags_of(stats, {}) + "".join(plugin_pages.badges_of(stats, {}, {}))
+            )
+        self.assertNotIn(
+            "Self-update signs", plugin_pages.flags_of({**own, "store": {"downloads": 1}}, {}, store_only=True)
+        )
+
     def test_rust_gets_a_badge_a_flag_and_nothing_on_a_store_only_page(self):
         stats = {"rust": True}
         self.assertIn('<span class="badge rust">Rust</span>', "".join(plugin_pages.badges_of(stats, {}, {})))
