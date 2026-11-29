@@ -48,6 +48,7 @@ function warningBadges(document, record, labels) {
   if (record.root)
     found.push(badge(document, "Runs as root", "warn", "Its backend runs as root, with full access to the device."));
   if (record.selfUpdate) found.push(badge(document, "Self-update signs", "warn", record.selfUpdate));
+  if (record.deprecated) found.push(badge(document, "Deprecated", "warn", record.deprecated));
   for (const [field, prefix] of [
     ["warnings", ""],
     ["prereleaseWarnings", "Pre-release: "],
