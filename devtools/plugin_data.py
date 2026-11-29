@@ -133,6 +133,19 @@ def self_update_hint(stats: dict) -> str | None:
     return SELF_UPDATE_HINTS.get(method)
 
 
+# Why a plugin is marked Deprecated, in the app's words (src/findings.ts and en.ts there).
+DEPRECATED_HINTS = {
+    "archived": "The repository is archived on GitHub, so it takes no changes.",
+    "author": "Its author says it is deprecated or no longer maintained.",
+    "registry": "DeckyHub's registry maintainers marked it as deprecated. That isn't a statement by its author.",
+}
+
+
+def deprecated_hint(stats: dict) -> str | None:
+    """The sentence for why a plugin is deprecated, or None: not marked, or a reason not known here."""
+    return DEPRECATED_HINTS.get(stats.get("deprecated"))
+
+
 def plugin_info(apps: list[dict], data: dict) -> dict:
     """What the Paired devices page shows for each installed plugin it can match to the registry: one compact record
     per repository (lowercase owner/name) with its numbers, badges and virus scan, plus the audit warnings' labels."""
@@ -155,6 +168,9 @@ def plugin_info(apps: list[dict], data: dict) -> dict:
             record["ai"] = True
         if self_update_hint(stat):
             record["selfUpdate"] = self_update_hint(stat)
+        if deprecated_hint(stat):
+            replacement = f" Named replacement: {stat['replacedBy']}." if stat.get("replacedBy") else ""
+            record["deprecated"] = deprecated_hint(stat) + replacement
         if new_project(stat):
             record["newProject"] = True
         if stat.get("rust"):

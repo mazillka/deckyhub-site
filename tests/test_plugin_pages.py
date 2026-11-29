@@ -117,6 +117,18 @@ class PluginPageTests(unittest.TestCase):
         self.assertIn("Install with DeckyHub", page)
         self.assertNotIn("offers no GitHub download", page)
 
+    def test_a_deprecated_plugin_says_why_and_names_the_replacement_store_only_ones_too(self):
+        shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
+        stats = {"deprecated": "registry", "deprecatedUrl": "https://example.test/why", "replacedBy": "someone/newer"}
+        for app in (APP, {**APP, "store": True}):
+            page = plugin_pages.plugin_page(shell, app, stats, {}, {}, [app])
+            self.assertIn(">Deprecated</span>", page)
+            self.assertIn("isn&#x27;t a statement by its author", page)
+            self.assertIn('href="https://example.test/why"', page)
+            self.assertIn("someone/newer", page)
+        unknown = plugin_pages.plugin_page(shell, APP, {"deprecated": "something-new"}, {}, {}, [APP])
+        self.assertNotIn(">Deprecated</span>", unknown)
+
     def test_related_links_follow_the_plugin_so_they_spread_over_the_category(self):
         shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
         apps = [{**APP, "id": f"p{n}", "name": f"P{n}", "repo": f"o{n}/r"} for n in range(10)]
