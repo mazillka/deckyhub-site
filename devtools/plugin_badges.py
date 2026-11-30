@@ -4,7 +4,7 @@ import re
 from html import escape
 
 from page_text import compact
-from plugin_data import store_activity, valid_count
+from plugin_data import deprecated_hint, new_project, self_update_hint, store_activity, valid_count
 from scan_format import (
     SCAN_LABELS,
     SCAN_RESULTS,
@@ -30,12 +30,29 @@ def ai_evidence(entries: list[str]) -> str:
 def badges_of(
     stats: dict, scans: dict, warnings: dict, reports: dict | None = None, vt_reports: dict | None = None
 ) -> list[str]:
-    # Listed as: scan results, audit warnings, root, then the background facts (store, fork, Rust, AI).
+    # Listed as: scan results, audit warnings, root, then the background facts (new project, fork, store, Rust, AI).
     scanned, audit, root, background = [], [], [], []
     if stats.get("root"):
         root.append(
             '<li><span class="badge root">Runs as root</span> Its plugin.json asks Decky Loader to run its backend as root, with full access to the device. Many plugins need that for real reasons; install it only if you trust the author.</li>'
         )
+    if new_project(stats):
+        background.append(
+            '<li><span class="badge new">New project</span> This plugin\'s GitHub repository was created less than 30 days ago. That says nothing about its quality or safety.</li>'
+        )
+    if self_update_hint(stats):
+        places = ", ".join(str(place) for place in stats.get("selfUpdateSigns") or [])
+        where = f" Matched at: {escape(places)} (default branch)." if places else ""
+        root.append(
+            f'<li><span class="badge root">Self-update signs</span> {escape(self_update_hint(stats))}{where}</li>'
+        )
+    if deprecated_hint(stats):
+        url = str(stats.get("deprecatedUrl") or "")
+        more = f' <a href="{escape(url)}">Read it here</a>.' if url.startswith("https://") else ""
+        new_home = str(stats.get("replacedBy") or "")
+        if new_home:
+            more += f' Named replacement: <a href="https://github.com/{escape(new_home)}">{escape(new_home)}</a>.'
+        root.append(f'<li><span class="badge root">Deprecated</span> {escape(deprecated_hint(stats))}{more}</li>')
     if stats.get("fork"):
         background.append(
             f'<li><span class="badge fork">Fork</span> A fork of <a href="https://github.com/{escape(stats["fork"])}">{escape(stats["fork"].split("/")[1])}</a> by <a href="https://github.com/{escape(stats["fork"].split("/")[0])}">{escape(stats["fork"].split("/")[0])}</a>: its code started as a copy of that project.</li>'
@@ -113,7 +130,7 @@ def badges_of(
         scanned.append(
             f'<li><span class="badge {css}">{escape(prefix + label)}</span> Virus scan of <code>{escape(channel.get("file", ""))}</code> ({escape(channel.get("tag", ""))}): {escape(results)}.{caveat}</li>'
         )
-    order = ("Fork", "In Decky store", "Rust", "AI")
+    order = ("New project", "Fork", "In Decky store", "Rust", "AI")
     background.sort(key=lambda item: next(i for i, label in enumerate(order) if f">{label}</span>" in item))
     return scanned + audit + root + background
 
@@ -140,8 +157,11 @@ def flags_of(
 ) -> str:
     """Small markers on a card: AI help, root, audit warnings, and the virus scan's verdict. A store-only plugin gets just In Decky store."""
     flags = []
+    deprecated = '<span class="flag-warn">⚠ Deprecated</span>' if deprecated_hint(stats) else ""
     if store_only:
-        return '<span class="flag-store">In Decky store</span>' if stats.get("store") else ""
+        return deprecated + ('<span class="flag-store">In Decky store</span>' if stats.get("store") else "")
+    if new_project(stats):
+        flags.append('<span class="flag-new">New project</span>')
     if stats.get("ai"):
         flags.append('<span class="flag-ai">✦ AI</span>')
     if stats.get("rust"):
@@ -150,6 +170,10 @@ def flags_of(
         flags.append('<span class="flag-store">In Decky store</span>')
     if stats.get("root"):
         flags.append('<span class="flag-warn">⚠ Root</span>')
+    if self_update_hint(stats):
+        flags.append('<span class="flag-warn">⚠ Self-update signs</span>')
+    if deprecated:
+        flags.append(deprecated)
     channels = (scans.get("stable"), scans.get("prerelease"))
     source_mismatch_found = any(channel and source_mismatch(channel) for channel in channels)
     if (

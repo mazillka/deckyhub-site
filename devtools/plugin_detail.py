@@ -8,7 +8,7 @@ from issues_page import prerelease_only
 from page_shell import SITE, PageSpec, json_ld, page
 from page_text import compact, fit, nice_date, owner_of, plain_notes
 from plugin_badges import NOT_REVIEWED, badges_of, safety_chips
-from plugin_data import store_activity, total_downloads, valid_count
+from plugin_data import store_activity, store_only, total_downloads, valid_count
 from remote_panel import remote_install_picker
 from scan_format import security_scans
 
@@ -40,10 +40,18 @@ def whats_new(releases: list | None, repo_url: str) -> str:
 
 STORE_ONLY_NOTE = '<p class="note">Its author distributes it through the <a href="https://plugins.deckbrew.xyz/plugins">Decky store</a>. DeckyHub lists it but offers no GitHub download: install it from the store inside Decky.</p>'
 
+STORE_DEFAULT_NOTE = '<p class="note">The <a href="https://plugins.deckbrew.xyz/plugins">Decky store</a> lists this plugin, so DeckyHub updates it from there by default and installs nothing for it unless you choose GitHub for an installed copy. What this page says about releases and checks is about GitHub, not the store version.</p>'
+
+
+def store_note(app: dict) -> str:
+    if store_only(app):
+        return STORE_ONLY_NOTE
+    return STORE_DEFAULT_NOTE if app.get("store") is True else ""
+
 
 def install_steps(app: dict, name: str) -> str:
     """The "How to install" steps: through DeckyHub, or for a plugin only in the Decky store, through Decky's own store."""
-    if app.get("store"):
+    if store_only(app):
         steps = [
             "Open Decky Loader's Quick Access menu (the plug icon) in Gaming Mode and choose <strong>Store</strong>.",
             f"Search for <strong>{escape(name)}</strong>.",
@@ -109,31 +117,42 @@ def plugin_page(
     if stats.get("updated"):
         facts.append(f"<li><strong>{nice_date(stats['updated'])}</strong>Latest release</li>")
     stable = next((item for item in releases or [] if not item.get("prerelease")), None)
-    if stable and stable.get("tag_name") and not app.get("store"):
+    if stable and stable.get("tag_name") and not store_only(app):
         facts.append(f"<li><strong>{escape(stable['tag_name'])}</strong>Latest stable version</li>")
     # A plugin only in the Decky store has no release worth judging in its repository (what is left there is an old
     # build): its scans, audit warnings and root flag would describe something nobody installs, so none are shown.
-    if app.get("store"):
+    if store_only(app):
         scans, reports, vt_reports = {}, {}, {}
         stats = {
             key: value
             for key, value in stats.items()
-            if key not in ("root", "fork", "warnings", "prereleaseWarnings", "ai", "rust")
+            if key
+            not in (
+                "root",
+                "fork",
+                "warnings",
+                "prereleaseWarnings",
+                "ai",
+                "rust",
+                "created",
+                "selfUpdate",
+                "selfUpdateSigns",
+            )
         }
     badges = badges_of(stats, scans, warnings, reports, vt_reports)
-    if not app.get("store") and prerelease_only(releases or []):
+    if not store_only(app) and prerelease_only(releases or []):
         badges.insert(
             0,
             '<li><span class="badge warn">Pre-release only</span> It has no stable release, so DeckyHub offers its pre-releases, which may be unfinished or buggy.</li>',
         )
     # A plugin with no scan record must not read as all clear: say that nothing is known.
-    if not app.get("store") and not (scans.get("stable") or scans.get("prerelease")):
+    if not store_only(app) and not (scans.get("stable") or scans.get("prerelease")):
         badges.insert(
             0,
             '<li><span class="badge warn">Not scanned yet</span> DeckyHub has no virus scan result for the releases of this plugin, so these labels can&#8217;t tell you anything about them, either way.</li>',
         )
     # A pre-release scanned beside the stable one: say what a pre-release is.
-    if not app.get("store") and scans.get("prerelease") and not prerelease_only(releases or []):
+    if not store_only(app) and scans.get("prerelease") and not prerelease_only(releases or []):
         badges.append(
             '<li><span class="badge warn">Pre-release</span> A pre-release of this plugin is scanned too. It may be unfinished or buggy, and DeckyHub installs it only if you choose its Pre-release channel.</li>'
         )
@@ -149,13 +168,13 @@ def plugin_page(
         f'<p class="crumbs"><a href="/">DeckyHub</a> › <a href="/plugins/">Plugins</a> › '
         f'<a href="{category_url(category)}">{escape(category)}</a> › {escape(name)}</p>'
     )
-    store_only = bool(app.get("store"))
+    only_store = store_only(app)
     scan_details = (
         '<details class="more"><summary>Security</summary>'
         "<p>DeckyHub has no GitHub release of this plugin to scan, so it shows no scan results here. "
         'It is distributed through the <a href="https://plugins.deckbrew.xyz/plugins">Decky store</a>, whose team reviews what it lists. '
         f"Check its repository before installing: DeckyHub doesn't make, review or vouch for {escape(name)}.</p></details>"
-        if store_only
+        if only_store
         else f"""<details class="more"><summary>Security scan details</summary>
 <p>Every ZIP DeckyHub offers is scanned with ClamAV and with YARA rules (YARA Forge's core set), and the same scans are shown in the app. The registry also sends each ZIP to VirusTotal and MetaDefender, uploading it if they haven't seen it yet, and their results are matched by the file's SHA-256.</p>
 {security_scans(scans, reports or {}, vt_reports)}
@@ -165,7 +184,7 @@ def plugin_page(
     body = f"""{crumbs}
 <h1>{escape(shown)}</h1>
 <p class="lead">{escape(description)}</p>
-{STORE_ONLY_NOTE if app.get("store") else ""}<p class="cta"><a class="btn" href="#how-to-install">{"Install from the Decky store" if app.get("store") else "Install with DeckyHub"}</a><a class="btn ghost" href="{escape(repo_url)}">Source on GitHub</a>{"" if app.get("store") else '<button type="button" class="btn ghost" id="remote-open" aria-haspopup="dialog">Send to device (experimental)</button>'}</p>
+{store_note(app)}<p class="cta"><a class="btn" href="#how-to-install">{"Install from the Decky store" if store_only(app) else "Install with DeckyHub"}</a><a class="btn ghost" href="{escape(repo_url)}">Source on GitHub</a>{"" if store_only(app) else '<button type="button" class="btn ghost" id="remote-open" aria-haspopup="dialog">Send to device (experimental)</button>'}</p>
 <h2 id="safety">Safety at a glance</h2>
 {safety_chips(badges)}
 <p class="note">{NOT_REVIEWED}</p>
@@ -175,13 +194,13 @@ def plugin_page(
 </details>
 <ul class="facts">{"".join(facts)}<li class="wide"><strong><a href="{escape(repo_url)}">{escape(repo)}</a></strong>Repository</li></ul>
 <p class="note"><a href="https://www.youtube.com/results?search_query={quote(name + " Decky", safe="")}">Search YouTube</a> for videos about it (what the search finds isn't checked).</p>
-{"" if app.get("store") else whats_new(releases, repo_url)}
+{"" if store_only(app) else whats_new(releases, repo_url)}
 <h2 id="how-to-install">How to install</h2>
 <ol class="steps">
 {install_steps(app, name)}
 </ol>
-<p class="note">Check that the owner and repository, <strong>{escape(repo)}</strong>, are the ones you expect: a plugin's name alone may not identify the right project. {"You can also download" if app.get("store") else "Prefer your phone or computer? Use <em>Send to device</em> above, or download"} the ZIP from its <a href="{escape(repo_url)}/releases">releases</a> and install it from Decky's developer settings.</p>
-{"" if app.get("store") else remote_install_picker(app["id"], badges)}
+<p class="note">Check that the owner and repository, <strong>{escape(repo)}</strong>, are the ones you expect: a plugin's name alone may not identify the right project. {"You can also download" if store_only(app) else "Prefer your phone or computer? Use <em>Send to device</em> above, or download"} the ZIP from its <a href="{escape(repo_url)}/releases">releases</a> and install it from Decky's developer settings.</p>
+{"" if store_only(app) else remote_install_picker(app["id"], badges)}
 {scan_details}
 {f'<h2>More from {escape(owner)}</h2><ul class="list">' + "".join(f'<li><a href="/plugins/{escape(other["id"])}.html">{escape(other["name"])}<small>{escape(other.get("description") or "")}</small></a></li>' for other in mine) + "</ul>" if mine else ""}
 {f'<h2>More {escape(category)} plugins</h2><ul class="list">' + "".join(f'<li><a href="/plugins/{escape(other["id"])}.html">{escape(other["name"])}<small>{escape(other.get("description") or "")}</small></a></li>' for other in related) + f'</ul><p><a href="{category_url(category)}">See all {len(others)} {escape(category)} plugins</a></p>' if related else ""}"""
@@ -224,7 +243,7 @@ def plugin_page(
         title = f"{fit(shown, 40)} | DeckyHub"
     tail = (
         " A Decky Loader plugin; install it from the Decky store."
-        if store_only
+        if only_store
         else " A Decky Loader plugin; install it from Gaming Mode with DeckyHub."
     )
     cut = fit(description.rstrip("."), 155 - len(tail))
@@ -234,7 +253,7 @@ def plugin_page(
         else f"{name}, a {category} Decky Loader plugin."
         + (
             " Install it from the Decky store."
-            if store_only
+            if only_store
             else " Install and update it from Gaming Mode with DeckyHub."
         )
     )

@@ -3,6 +3,7 @@
 import json
 import sys
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from scan_format import external_results, scan_kind
@@ -68,6 +69,11 @@ def valid_count(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= MAX_SAFE_COUNT
 
 
+def store_only(app: dict) -> bool:
+    """Nothing is offered from GitHub: the registry's `store` without `githubUpdates`."""
+    return app.get("store") is True and app.get("githubUpdates") is not True
+
+
 def store_activity(stats: dict) -> int | None:
     """New counters require both valid lists; fall back to the legacy store download count."""
     store = stats.get("store") or {}
@@ -102,6 +108,44 @@ def load_data() -> dict:
     }
 
 
+def new_project(stats: dict, now: datetime | None = None) -> bool:
+    """The New project badge, as the app decides it: a GitHub repository under 30 days old. No readable date isn't new."""
+    try:
+        created = datetime.fromisoformat(str(stats.get("created")).replace("Z", "+00:00"))
+        return (now or datetime.now(timezone.utc)) - created < timedelta(days=30)
+    except (ValueError, TypeError):
+        return False
+
+
+# What the Self-updater badge says, in the app's words (src/findings.ts and en.ts there).
+SELF_UPDATE_HINTS = {
+    "own": "A check found signs in the source code that the plugin can download and replace its own code without Decky Loader's installer. This doesn't prove how it behaves, and the check can miss such code. Scans and warnings cover only the release they looked at.",
+    "own-root": "A check found signs in the source code that the plugin can download and replace its own code without Decky Loader's installer, and it asks to run as root: code it downloads that way could do anything on your device. This doesn't prove how it behaves, and the check can miss such code.",
+    "decky": "A check found signs in the source code that the plugin can hand a new release of itself to Decky Loader's installer. This doesn't prove how it behaves, and the check can miss such code. Scans and warnings cover only the release they looked at.",
+}
+
+
+def self_update_hint(stats: dict) -> str | None:
+    """The sentence for how a plugin updates itself, or None: no updater found, or a method not known here."""
+    method = stats.get("selfUpdate")
+    if method == "own" and stats.get("root"):
+        method = "own-root"
+    return SELF_UPDATE_HINTS.get(method)
+
+
+# Why a plugin is marked Deprecated, in the app's words (src/findings.ts and en.ts there).
+DEPRECATED_HINTS = {
+    "archived": "The repository is archived on GitHub, so it takes no changes.",
+    "author": "Its author says it is deprecated or no longer maintained.",
+    "registry": "DeckyHub's registry maintainers marked it as deprecated. That isn't a statement by its author.",
+}
+
+
+def deprecated_hint(stats: dict) -> str | None:
+    """The sentence for why a plugin is deprecated, or None: not marked, or a reason not known here."""
+    return DEPRECATED_HINTS.get(stats.get("deprecated"))
+
+
 def plugin_info(apps: list[dict], data: dict) -> dict:
     """What the Paired devices page shows for each installed plugin it can match to the registry: one compact record
     per repository (lowercase owner/name) with its numbers, badges and virus scan, plus the audit warnings' labels."""
@@ -122,6 +166,13 @@ def plugin_info(apps: list[dict], data: dict) -> dict:
             record["storeActivity"] = {"downloads": activity["downloads"], "updates": activity["updates"]}
         if stat.get("ai"):
             record["ai"] = True
+        if self_update_hint(stat):
+            record["selfUpdate"] = self_update_hint(stat)
+        if deprecated_hint(stat):
+            replacement = f" Named replacement: {stat['replacedBy']}." if stat.get("replacedBy") else ""
+            record["deprecated"] = deprecated_hint(stat) + replacement
+        if new_project(stat):
+            record["newProject"] = True
         if stat.get("rust"):
             record["rust"] = True
         for field in ("warnings", "prereleaseWarnings"):
