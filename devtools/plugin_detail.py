@@ -92,6 +92,9 @@ def plugin_page(
         f"<li><strong>{escape(category)}</strong>Category</li>",
         f'<li><strong><a href="https://github.com/{escape(owner)}">{escape(owner)}</a></strong>Author</li>',
     ]
+    for link in stats.get("funding") or []:
+        label = escape(str(link.get("platform", "")).replace("_", " ").title())
+        facts.append(f'<li><strong><a href="{escape(link["url"])}" rel="noopener">Support the author</a></strong>Funding: {label}</li>')
     total = total_downloads(stats)
     store_count = store_activity(stats)
     github_count = stats.get("downloads")

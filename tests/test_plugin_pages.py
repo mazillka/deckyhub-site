@@ -28,6 +28,11 @@ class PluginPageTests(unittest.TestCase):
         shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
         return plugin_pages.plugin_page(shell, APP, stats or {}, scans or {}, {}, [APP], reports, vt)
 
+    def test_the_page_links_the_authors_funding(self):
+        page = self.page({"funding": [{"platform": "KO_FI", "url": "https://ko-fi.com/someone"}]})
+        self.assertIn('<a href="https://ko-fi.com/someone" rel="noopener">Support the author</a>', page)
+        self.assertNotIn("Support the author", self.page({}))
+
     def test_the_page_offers_a_youtube_search_for_the_encoded_name(self):
         shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
         html = plugin_pages.plugin_page(shell, {**APP, "name": 'A & "B"?'}, {}, {}, {}, [APP])
