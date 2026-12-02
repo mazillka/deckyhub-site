@@ -23,7 +23,7 @@ Repository skills live only in `.agents/skills/`; `.claude/skills` is a symlink 
 - A change to badges, warnings or scan wording (`devtools/plugin_badges.py`, `scan_format.py`, `plugin_data.py`, `docs/remote-plugins.js`) also goes to the plugin, the browser extension and the registry; say in the pull request if one doesn't apply. Warning texts and tones come from the registry's `registry/warnings.json`: change them there first, then in the fallback copy `devtools/warnings.json`. `tests/test_registry_contract.py` and `tests/registry-contract.test.js` compare both with the registry and run its shared cases (`DECKYHUB_REGISTRY`).
 - Say "your device" and "Decky Loader", not "Steam Deck", unless something is true only of a Steam Deck.
 - Don't edit the Help, Guide and Authors Markdown copies (`docs/*.md`, `docs/uk/*.md`): edit the HTML page, then run `python devtools/html_to_md.py`.
-- Pages, `robots.txt`, the sitemap, `llms.txt` and structured data: the `seo-and-ai` skill. Ukrainian text: the `localization` skill.
+- Pages, `robots.txt`, the sitemap, `llms.txt` and structured data: the `seo-and-ai` skill. Ukrainian text: the `localization` skill. How release notes reach the site, and what a site change says in place of them: the `release-notes` skill.
 - `tests/test_plugin_pages.py`, `tests/test_docs.py` and `devtools/audit-site.py` check the site. The audit already covers titles, descriptions, links and the sitemap, so don't repeat those tests per page.
 
 ## Branches and releases
