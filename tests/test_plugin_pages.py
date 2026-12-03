@@ -96,6 +96,15 @@ class PluginPageTests(unittest.TestCase):
             (badge,) = plugin_pages.badges_of({}, scans, {})
             self.assertEqual("A clean scan isn't proof of safety." in badge, said, result)
 
+    def test_a_source_comparison_that_did_not_finish_says_why(self):
+        audit = {"source": {"result": "error", "reason": "source archive exceeds size limit", "findings": []}}
+        scans = {"stable": {"file": "a.zip", "tag": "v1", "audit": audit}}
+        (badge,) = plugin_pages.badges_of({}, scans, {})
+        self.assertIn("Source comparison not finished", badge)
+        self.assertIn("source archive exceeds size limit", badge)
+        audit["source"]["result"] = "complete"
+        self.assertEqual([], plugin_pages.badges_of({}, scans, {}))
+
     def test_the_ai_note_links_a_commit_instead_of_printing_its_address(self):
         evidence = [
             "Commit author: Claude (https://github.com/a/b/commit/abc)",
