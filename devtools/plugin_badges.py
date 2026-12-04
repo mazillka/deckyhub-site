@@ -106,6 +106,12 @@ def badges_of(
             audit.append(
                 f'<li><span class="badge stale">{escape(prefix + label)}</span> {escape(hint)} Applies to {escape(release_identity)}.</li>'
             )
+        source = (channel.get("audit") or {}).get("source")
+        reason = source.get("reason") if isinstance(source, dict) else None
+        if isinstance(reason, str) and reason and source.get("result") != "complete":
+            audit.append(
+                f'<li><span class="badge">{escape(prefix)}Source comparison not finished</span> DeckyHub&#39;s own audit could not compare <code>{escape(channel.get("file", ""))}</code> ({escape(channel.get("tag", ""))}) with its source: {escape(reason[:200])}. It says nothing about whether the ZIP matches its source.</li>'
+            )
         if not channel.get("clamav"):
             continue
         kind = scan_kind(channel, reports, vt_reports)

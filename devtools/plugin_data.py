@@ -175,6 +175,8 @@ def plugin_info(apps: list[dict], data: dict) -> dict:
             record["newProject"] = True
         if stat.get("rust"):
             record["rust"] = True
+        if funding := [link for link in stat.get("funding") or [] if str(link.get("url", "")).startswith("https://")]:
+            record["funding"] = funding
         for field in ("warnings", "prereleaseWarnings"):
             if stat.get(field):
                 record[field] = list(stat[field])
