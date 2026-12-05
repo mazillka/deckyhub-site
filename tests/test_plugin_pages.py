@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "devtools"))
+import author_pages
 import plugin_data
 import plugin_pages
 import plugin_readme
@@ -857,6 +858,22 @@ class PluginInfoTests(unittest.TestCase):
     def test_a_plugin_with_no_data_still_gets_its_id_and_name(self):
         info = plugin_pages.plugin_info([APP], {"stats": {}, "scans": {}, "reports": {}, "warnings": {}})
         self.assertEqual(info["plugins"]["mwgih/deckymultiframegen"], {"id": APP["id"], "name": APP["name"]})
+
+    def test_one_author_page_lists_every_plugin_of_an_account_with_its_facts(self):
+        shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
+        mate = {**APP, "id": "mate", "name": "Mate", "repo": "mwgih/Mate", "description": ""}
+        other = {**APP, "id": "x", "repo": "Someone/X"}
+        groups = author_pages.by_author([APP, mate, other])
+        self.assertEqual(sorted(groups), ["/plugins/author/mwgih.html", "/plugins/author/someone.html"])
+        data = {"stats": {}, "scans": {}, "reports": {}, "warnings": {}}
+        html = author_pages.author_page(shell, "/plugins/author/mwgih.html", groups["/plugins/author/mwgih.html"], data)
+        self.assertIn("2 plugins", html)
+        self.assertIn('href="https://github.com/mwgih/Mate"', html)
+        self.assertIn("Not scanned yet", html)  # what is missing is said too
+        self.assertIn("No description", html)
+        self.assertIn(
+            '/plugins/author/mwgih.html">All its plugins', plugin_pages.plugin_page(shell, APP, {}, {}, {}, [APP])
+        )
 
 
 if __name__ == "__main__":

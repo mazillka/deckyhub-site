@@ -31,12 +31,14 @@ from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 
+import author_pages
 import markdown
 import media_coverage
 import page_text
 import plugin_pages
 import plugin_readme
 import site_shell
+from page_text import owner_of
 from PIL import Image
 from plugin_pages import nice_date
 
@@ -284,12 +286,14 @@ HELP_ABOUT = [
     "about.html",
     "guide.html",
     "authors.html",
+    "registry-api.html",
     "uk/help.html",
     "uk/about.html",
     "uk/guide.html",
     "uk/authors.html",
+    "uk/registry-api.html",
 ]
-for name in ("help.html", "about.html", "guide.html", "authors.html"):
+for name in ("help.html", "about.html", "guide.html", "authors.html", "registry-api.html"):
     for lang, path, switch in (
         ("en", name, ("Українська", f"{SITE}uk/{name}", "uk")),
         ("uk", f"uk/{name}", ("English", f"{SITE}{name}", "en")),
@@ -353,7 +357,12 @@ if llms.exists():
         + head
         + hubs
         + "\n## All plugins\n\n"
-        + "".join(plugin_line(a) for a in sorted(apps, key=lambda a: a["name"].casefold())),
+        + "".join(plugin_line(a) for a in sorted(apps, key=lambda a: a["name"].casefold()))
+        + "\n## Authors\n\n"
+        + "".join(
+            f"- [{owner_of(group[0])}]({SITE}{url.lstrip('/')}): {len(group)} plugin{'s' if len(group) > 1 else ''}\n"
+            for url, group in sorted(author_pages.by_author(apps).items())
+        ),
         encoding="utf-8",
     )
 
@@ -414,7 +423,7 @@ with Image.open(ROOT / "promo" / "deckyhub.gif") as gif:
 # Pages without their own structured data get a WebPage with its breadcrumb, from what the page shows.
 for path in (
     ["releases.html"]
-    + [p + n for p in ("", "uk/") for n in ("about.html", "guide.html", "authors.html")]
+    + [p + n for p in ("", "uk/") for n in ("about.html", "guide.html", "authors.html", "registry-api.html")]
     + [p + ("index.html" if p.endswith("/") else "") for p in CONTRIBUTE]
 ):
     page_file = out / path

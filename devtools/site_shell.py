@@ -79,6 +79,25 @@ nav.site-nav .site-links a{background:linear-gradient(#4b9cf0,#4b9cf0) 0 calc(10
 nav.site-nav .site-links a:hover,nav.site-nav .site-links a:focus-visible,nav.site-nav .site-links a[aria-current=page]{background-size:100% 2px}
 }"""
 
+# Touch and controller use. The Steam Deck's browser is a 1280x800 touch screen with D-pad and trackpads, so: tap
+# targets of 48px wherever a screen can be touched, a focus ring that always shows, bigger text at that size, and
+# nothing that needs hover (the pages' hover rules only restyle). CSS only; the a11y check runs at this size too.
+DECK_STYLE = """a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4b9cf0;outline-offset:3px}
+@media(any-pointer:coarse){
+nav.site-nav .site-links{column-gap:24px}
+nav.site-nav .site-brand{display:inline-flex;align-items:center;min-height:48px}
+.btn,.chips button,details>summary,input[type=search],button.copy,footer a{min-height:48px}
+.btn,.chips button{padding-left:20px;padding-right:20px}.chips{gap:10px}
+.app,.list a{padding:16px 18px}
+}
+@media(min-width:900px) and (max-width:1400px) and (max-height:900px){
+html{font-size:112.5%}
+body .wrap,nav.site-nav .site-nav-inner{max-width:1240px}
+nav.site-nav{position:static}
+body .catalog{grid-template-columns:repeat(3,minmax(0,1fr))}
+body .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}"""
+
 FOOTER = (
     '<footer><div class="wrap">\n'
     f'<div>DeckyHub is open source under GPL-3.0-or-later · <a href="{REPO}">Source</a> · <a href="{SITE}releases.html">Release notes</a> · '
@@ -118,5 +137,5 @@ def apply(page: str, lang: str = "en", switch: tuple[str, str, str] | None = Non
     """The page with its shell placeholders filled in (in Ukrainian for lang="uk")."""
     page = re.sub(r"<!-- site-nav(?::\s*([\w-]+))? -->", lambda match: nav(match.group(1), lang, switch), page)
     return page.replace("<!-- site-footer -->", FOOTER_UK if lang == "uk" else FOOTER).replace(
-        "/* site-nav-style */", NAV_STYLE + chr(10) + MOTION_STYLE
+        "/* site-nav-style */", NAV_STYLE + chr(10) + MOTION_STYLE + chr(10) + DECK_STYLE
     )

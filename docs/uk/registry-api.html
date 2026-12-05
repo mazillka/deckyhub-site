@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дані реєстру DeckyHub: публічні файли та обіцянка сумісності</title>
+<meta name="description" content="Файли, які публікує реєстр DeckyHub (плагіни, релізи, статистика, скани й попередження): де їх читати, що в них є, і обіцянка, що поля лише додаються.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://deckyhub.com/uk/registry-api.html">
+<link rel="alternate" hreflang="en" href="https://deckyhub.com/registry-api.html">
+<link rel="alternate" hreflang="uk" href="https://deckyhub.com/uk/registry-api.html">
+<link rel="alternate" hreflang="x-default" href="https://deckyhub.com/registry-api.html">
+<meta name="theme-color" content="#10151f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DeckyHub">
+<meta property="og:url" content="https://deckyhub.com/uk/registry-api.html">
+<meta property="og:title" content="Дані реєстру DeckyHub">
+<meta property="og:description" content="Публічні файли DeckyHub і те, що в них не змінюється.">
+<meta property="og:image" content="https://deckyhub.com/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark;--bg:#10151f;--panel:#182131;--line:#2e405a;--text:#eef4ff;--muted:#b6c3d4;--dim:#8a9bb2;--accent:#1d75cc;--accent2:#4b9cf0;--warn:#e8b54a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--accent2)}
+.wrap{max-width:860px;margin:auto;padding:0 20px}
+header{padding:56px 0 24px}
+h1{font-size:clamp(2rem,5vw,2.8rem);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:1.35rem;margin:32px 0 10px}
+.sub{color:var(--muted);margin:0}
+main p,main li{color:var(--muted)}main strong{color:var(--text)}
+code{background:#0f1724;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:.88em;overflow-wrap:anywhere}
+footer{padding:36px 0;border-top:1px solid var(--line);color:var(--dim);font-size:.88rem;margin-top:36px}
+
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--panel)}
+/* site-nav-style */
+</style>
+</head>
+<body>
+<a class="skip" href="#main">До змісту</a>
+<!-- site-nav: about -->
+<main id="main"><div class="wrap">
+<header>
+<h1>Дані реєстру DeckyHub</h1>
+<p class="sub">Файли, які читають DeckyHub, цей сайт і розширення браузера. Вони публічні, тож їх можете читати й ви.</p>
+<p class="sub"><strong>Версія: v1</strong> · востаннє змінено 2026-12-05 · <a href="#changelog">Журнал змін</a></p>
+</header>
+
+<h2>Де лежать файли</h2>
+<p>Кожен файл лежить на GitHub, у <a href="https://github.com/mazillka/deckyhub-registry">mazillka/deckyhub-registry</a>, за адресою:</p>
+<p><code>https://raw.githubusercontent.com/mazillka/deckyhub-registry/&lt;гілка&gt;/&lt;файл&gt;</code></p>
+<p>Наприклад, список плагінів <a href="https://raw.githubusercontent.com/mazillka/deckyhub-registry/main/registry/apps.json"><code>https://raw.githubusercontent.com/mazillka/deckyhub-registry/main/registry/apps.json</code></a>.</p>
+<table>
+<thead><tr><th>Файл</th><th>Гілка</th><th>Що в ньому</th><th>Схема</th></tr></thead>
+<tbody>
+<tr><td><code>registry/apps.json</code></td><td><code>main</code> (develop для списку з пре-релізами)</td><td><code>schemaVersion</code> і <code>apps</code>: кожен плагін зі списку з ідентифікатором, назвою, репозиторієм і категорією.</td><td><a href="https://github.com/mazillka/deckyhub-registry/blob/main/registry/apps.schema.json">apps.schema.json</a></td></tr>
+<tr><td><code>releases.json</code></td><td><code>release-index</code> (release-index-develop)</td><td><code>generatedAt</code> і <code>releases</code> за ключем <code>owner/name</code> малими літерами: релізи, які DeckyHub може встановити.</td><td><a href="https://github.com/mazillka/deckyhub-registry/blob/main/registry/releases.schema.json">releases.schema.json</a></td></tr>
+<tr><td><code>stats.json</code></td><td><code>release-index</code> (release-index-develop)</td><td><code>generatedAt</code> і <code>plugins</code> за ключем <code>owner/name</code> малими літерами: завантаження, зірки, останній реліз і висновки аудиту.</td><td><a href="https://github.com/mazillka/deckyhub-registry/blob/main/registry/stats.schema.json">stats.schema.json</a></td></tr>
+<tr><td><code>plugins.json</code></td><td><code>virus-scans</code></td><td><code>generatedAt</code> і <code>plugins</code>: результат ClamAV і YARA для кожного просканованого релізу.</td><td><a href="https://github.com/mazillka/deckyhub-registry/blob/main/registry/plugins.schema.json">plugins.schema.json</a></td></tr>
+<tr><td><code>scans.json</code></td><td><code>virus-scans</code></td><td><code>generatedAt</code> і <code>files</code>: сканування кожного файлу за його SHA-256.</td><td><a href="https://github.com/mazillka/deckyhub-registry/blob/main/registry/scans.schema.json">scans.schema.json</a></td></tr>
+<tr><td><code>reports.json</code></td><td><code>virustotal-reports</code></td><td><code>reports</code>: результат VirusTotal для файлу, зіставлений за його SHA-256.</td><td><a href="https://github.com/mazillka/deckyhub-registry/blob/main/registry/virustotal.schema.json">virustotal.schema.json</a></td></tr>
+<tr><td><code>reports.json</code></td><td><code>metadefender-reports</code></td><td><code>reports</code>: результат MetaDefender для файлу, зіставлений за його SHA-256.</td><td><a href="https://github.com/mazillka/deckyhub-registry/blob/main/registry/metadefender.schema.json">metadefender.schema.json</a></td></tr>
+<tr><td><code>registry/warnings.json</code></td><td><code>main</code></td><td><code>warnings</code>: назва, пояснення й тон кожного попередження аудиту.</td><td><a href="https://github.com/mazillka/deckyhub-registry/blob/main/registry/warnings.schema.json">warnings.schema.json</a></td></tr>
+</tbody>
+</table>
+<p>Хто пише кожен файл і хто його читає, описано в <a href="https://github.com/mazillka/deckyhub-registry/blob/main/DATA.md">DATA.md</a>. Схеми — єдиний авторитетний опис кожного поля, тому ця сторінка їх не копіює: переходьте за посиланнями вище.</p>
+
+<h2>Що не змінюється</h2>
+<p>Встановлені копії DeckyHub і розширення не можна змінити звідси, а багато з них ніколи не оновлюються. Тому ці файли лише <strong>доповнюються</strong>: поле, ключ, ідентифікатор попередження чи файл, який читає випущена версія, ніколи не перейменовують, не змінюють тип чи значення й не видаляють, а назви гілок і адреси вище не змінюються. Нове поле необов'язкове, тож відсутнє поле читайте як «невідомо», а невідомі поля ігноруйте.</p>
+<p>Два обмеження: файл може бути відсутнім чи застарілим (скан міг ще не відбутися, а DeckyHub ігнорує індекс релізів, старший за 7 днів), а дані описують лише те, що знайшов реєстр, а не те, безпечний плагін чи ні. Відсутнє значення читайте як невідоме, а не як чисте.</p>
+
+<h2 id="changelog">Журнал змін</h2>
+<p>Версія називає форму даних, описану тут. Вона змінюється, коли додають поле, файл чи адресу; видалення чи зміни не роблять. Найновіше зверху.</p>
+<ul>
+<li><strong>v1</strong> · 2026-12-05 · Перший письмовий опис публічних файлів. Самі файли не змінилися: ця сторінка описує те, що вже було опубліковано.</li>
+</ul>
+</div></main>
+<!-- site-footer -->
+</body>
+</html>

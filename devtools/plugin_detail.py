@@ -6,7 +6,7 @@ from urllib.parse import quote
 from catalog_pages import category_url
 from issues_page import prerelease_only
 from page_shell import SITE, PageSpec, json_ld, page
-from page_text import compact, fit, nice_date, owner_of, plain_notes
+from page_text import author_url, compact, fit, nice_date, owner_of, plain_notes
 from plugin_badges import NOT_REVIEWED, badges_of, safety_chips
 from plugin_data import store_activity, store_only, total_downloads, valid_count
 from remote_panel import remote_install_picker
@@ -69,61 +69,18 @@ def install_steps(app: dict, name: str) -> str:
     return "\n".join(f"<li><span>{step}</span></li>" for step in steps)
 
 
-def plugin_page(
-    shell: dict[str, str],
+def audit_facts(
     app: dict,
     stats: dict,
     scans: dict,
     warnings: dict,
-    others: list[dict],
-    reports: dict | None = None,
-    vt_reports: dict | None = None,
-    *,
-    releases: list | None = None,
-    same_author: list[dict] | None = None,
-    shares_name: bool = False,
-) -> str:
-    name, repo, category, description = app["name"], app["repo"], app["category"], app.get("description") or ""
-    repo_url = f"https://github.com/{repo}"
-    owner = owner_of(app)
-    # Two plugins can share a name (a fork and the original): the owner tells their pages apart.
-    shown = f"{name} by {owner}" if shares_name else name
-    facts = [
-        f"<li><strong>{escape(category)}</strong>Category</li>",
-        f'<li><strong><a href="https://github.com/{escape(owner)}">{escape(owner)}</a></strong>Author</li>',
-    ]
-    for link in stats.get("funding") or []:
-        label = escape(str(link.get("platform", "")).replace("_", " ").title())
-        facts.append(
-            f'<li><strong><a href="{escape(link["url"])}" rel="noopener">Support on {label}</a></strong>Funding</li>'
-        )
-    total = total_downloads(stats)
-    store_count = store_activity(stats)
-    github_count = stats.get("downloads")
-    github_count = github_count if valid_count(github_count) else None
-    combined = bool(github_count and store_count)
-    caveat = "" if combined else " (repeat downloads included; not unique installs)"
-    if total is not None and combined:
-        facts.append(
-            f"<li><strong>{compact(total)}</strong>Approximate activity (repeat downloads included; not unique installs)</li>"
-        )
-    if github_count is not None:
-        facts.append(
-            f"<li><strong>{compact(github_count)}</strong>GitHub downloads{caveat if github_count else ''}</li>"
-        )
-    if store_count is not None:
-        activity = (stats.get("store") or {}).get("activity")
-        label = "Decky store downloads + updates" if activity else "Decky store downloads"
-        facts.append(
-            f'<li><strong>{compact(store_count)}</strong><a href="https://plugins.deckbrew.xyz/plugins">{label}</a> (matched by name){caveat if store_count else ""}</li>'
-        )
-    if stats.get("stars") is not None:
-        facts.append(f"<li><strong>{compact(stats['stars'])}</strong>GitHub stars</li>")
-    if stats.get("updated"):
-        facts.append(f"<li><strong>{nice_date(stats['updated'])}</strong>Latest release</li>")
-    stable = next((item for item in releases or [] if not item.get("prerelease")), None)
-    if stable and stable.get("tag_name") and not store_only(app):
-        facts.append(f"<li><strong>{escape(stable['tag_name'])}</strong>Latest stable version</li>")
+    reports: dict | None,
+    vt_reports: dict | None,
+    releases: list | None,
+) -> tuple[list[str], dict, dict, dict | None, dict | None]:
+    """What the page's labels say about a plugin: (badge list items, stats, scans, reports, vt_reports), the last four
+    with what a Decky store-only plugin must not show taken out. Shared by the plugin page and the author page."""
+    description = app.get("description") or ""
     # A plugin only in the Decky store has no release worth judging in its repository (what is left there is an old
     # build): its scans, audit warnings and root flag would describe something nobody installs, so none are shown.
     if store_only(app):
@@ -166,6 +123,65 @@ def plugin_page(
             0,
             '<li><span class="badge warn">No description</span> Its author hasn\'t said what it does. Check its repository before installing.</li>',
         )
+    return badges, stats, scans, reports, vt_reports
+
+
+def plugin_page(
+    shell: dict[str, str],
+    app: dict,
+    stats: dict,
+    scans: dict,
+    warnings: dict,
+    others: list[dict],
+    reports: dict | None = None,
+    vt_reports: dict | None = None,
+    *,
+    releases: list | None = None,
+    same_author: list[dict] | None = None,
+    shares_name: bool = False,
+) -> str:
+    name, repo, category, description = app["name"], app["repo"], app["category"], app.get("description") or ""
+    repo_url = f"https://github.com/{repo}"
+    owner = owner_of(app)
+    # Two plugins can share a name (a fork and the original): the owner tells their pages apart.
+    shown = f"{name} by {owner}" if shares_name else name
+    facts = [
+        f"<li><strong>{escape(category)}</strong>Category</li>",
+        f'<li><strong><a href="https://github.com/{escape(owner)}">{escape(owner)}</a></strong>Author · <a href="{author_url(owner)}">All its plugins in DeckyHub</a></li>',
+    ]
+    for link in stats.get("funding") or []:
+        label = escape(str(link.get("platform", "")).replace("_", " ").title())
+        facts.append(
+            f'<li><strong><a href="{escape(link["url"])}" rel="noopener">Support on {label}</a></strong>Funding</li>'
+        )
+    total = total_downloads(stats)
+    store_count = store_activity(stats)
+    github_count = stats.get("downloads")
+    github_count = github_count if valid_count(github_count) else None
+    combined = bool(github_count and store_count)
+    caveat = "" if combined else " (repeat downloads included; not unique installs)"
+    if total is not None and combined:
+        facts.append(
+            f"<li><strong>{compact(total)}</strong>Approximate activity (repeat downloads included; not unique installs)</li>"
+        )
+    if github_count is not None:
+        facts.append(
+            f"<li><strong>{compact(github_count)}</strong>GitHub downloads{caveat if github_count else ''}</li>"
+        )
+    if store_count is not None:
+        activity = (stats.get("store") or {}).get("activity")
+        label = "Decky store downloads + updates" if activity else "Decky store downloads"
+        facts.append(
+            f'<li><strong>{compact(store_count)}</strong><a href="https://plugins.deckbrew.xyz/plugins">{label}</a> (matched by name){caveat if store_count else ""}</li>'
+        )
+    if stats.get("stars") is not None:
+        facts.append(f"<li><strong>{compact(stats['stars'])}</strong>GitHub stars</li>")
+    if stats.get("updated"):
+        facts.append(f"<li><strong>{nice_date(stats['updated'])}</strong>Latest release</li>")
+    stable = next((item for item in releases or [] if not item.get("prerelease")), None)
+    if stable and stable.get("tag_name") and not store_only(app):
+        facts.append(f"<li><strong>{escape(stable['tag_name'])}</strong>Latest stable version</li>")
+    badges, stats, scans, reports, vt_reports = audit_facts(app, stats, scans, warnings, reports, vt_reports, releases)
     at = next((index for index, other in enumerate(others) if other["id"] == app["id"]), -1)
     related = [other for other in others[at + 1 :] + others[: max(at, 0)] if other["id"] != app["id"]][:6]
     mine = [other for other in same_author or [] if other["id"] != app["id"]][:8]
