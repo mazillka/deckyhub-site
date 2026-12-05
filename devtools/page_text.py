@@ -114,3 +114,8 @@ def guide_steps(guide: str, heading_id: str) -> str:
 
 def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def author_url(owner: str) -> str:
+    """Where the page listing a GitHub account's registry plugins lives."""
+    return f"/plugins/author/{slug(owner)}.html"

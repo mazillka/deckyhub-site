@@ -31,12 +31,14 @@ from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 
+import author_pages
 import markdown
 import media_coverage
 import page_text
 import plugin_pages
 import plugin_readme
 import site_shell
+from page_text import owner_of
 from PIL import Image
 from plugin_pages import nice_date
 
@@ -353,7 +355,12 @@ if llms.exists():
         + head
         + hubs
         + "\n## All plugins\n\n"
-        + "".join(plugin_line(a) for a in sorted(apps, key=lambda a: a["name"].casefold())),
+        + "".join(plugin_line(a) for a in sorted(apps, key=lambda a: a["name"].casefold()))
+        + "\n## Authors\n\n"
+        + "".join(
+            f"- [{owner_of(group[0])}]({SITE}{url.lstrip('/')}): {len(group)} plugin{'s' if len(group) > 1 else ''}\n"
+            for url, group in sorted(author_pages.by_author(apps).items())
+        ),
         encoding="utf-8",
     )
 
