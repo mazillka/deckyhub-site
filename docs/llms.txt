@@ -33,6 +33,7 @@ DeckyHub runs inside Decky Loader on any device that runs it. It lists the plugi
 - [Help and Guide as Markdown](https://deckyhub.com/guide.md): plain-text copies of the Help and Guide pages (https://deckyhub.com/help.md, https://deckyhub.com/guide.md; Ukrainian under https://deckyhub.com/uk/)
 - [Full documentation](https://github.com/mazillka/deckyhub-plugin#readme): every screen, settings, troubleshooting, privacy
 - [Browser extension](https://github.com/mazillka/deckyhub-ext): Deckyhub, a free extension for Chrome, Edge, Opera, Brave, Vivaldi and Firefox that shows DeckyHub safety badges and per-release scan results on GitHub plugin pages (in the Chrome Web Store, https://chromewebstore.google.com/detail/aiibhedbgiineocopdokapoaedeedhkc , and Firefox Add-ons, https://addons.mozilla.org/firefox/addon/deckyhub/ ; other builds on its GitHub releases; https://deckyhub.com/help.html#extension)
+- [Registry data](https://deckyhub.com/registry-api.html): the public files behind DeckyHub (apps.json, releases.json, stats.json, scans), where to read them, and the promise that fields are only added (in Ukrainian: https://deckyhub.com/uk/registry-api.html)
 - [Plugin catalog](https://deckyhub.com/plugins/): every plugin DeckyHub lists, with descriptions, stats and safety badges (each listed below)
 - [Contribute](https://deckyhub.com/contribute/): suggest a plugin, add it yourself, or run your own list (in Ukrainian: https://deckyhub.com/uk/contribute/)
 - [Registry editor](https://deckyhub.com/contribute/editor.html): build your own plugin list for DeckyHub

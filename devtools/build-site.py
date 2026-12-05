@@ -286,12 +286,14 @@ HELP_ABOUT = [
     "about.html",
     "guide.html",
     "authors.html",
+    "registry-api.html",
     "uk/help.html",
     "uk/about.html",
     "uk/guide.html",
     "uk/authors.html",
+    "uk/registry-api.html",
 ]
-for name in ("help.html", "about.html", "guide.html", "authors.html"):
+for name in ("help.html", "about.html", "guide.html", "authors.html", "registry-api.html"):
     for lang, path, switch in (
         ("en", name, ("Українська", f"{SITE}uk/{name}", "uk")),
         ("uk", f"uk/{name}", ("English", f"{SITE}{name}", "en")),
@@ -421,7 +423,7 @@ with Image.open(ROOT / "promo" / "deckyhub.gif") as gif:
 # Pages without their own structured data get a WebPage with its breadcrumb, from what the page shows.
 for path in (
     ["releases.html"]
-    + [p + n for p in ("", "uk/") for n in ("about.html", "guide.html", "authors.html")]
+    + [p + n for p in ("", "uk/") for n in ("about.html", "guide.html", "authors.html", "registry-api.html")]
     + [p + ("index.html" if p.endswith("/") else "") for p in CONTRIBUTE]
 ):
     page_file = out / path
