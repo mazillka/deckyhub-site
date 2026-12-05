@@ -11,6 +11,7 @@ import collections
 import json
 import time
 
+from author_pages import write_author_pages
 from catalog_pages import (
     CARD_LEGEND,
     CARD_TIP,
@@ -133,6 +134,7 @@ __all__ = [
     "version_number",
     "vt_result",
     "whats_new",
+    "write_author_pages",
     "write_pages",
 ]
 
@@ -239,4 +241,4 @@ def write_pages(out, apps: list[dict], releases_page: str, data: dict) -> list[t
             if isinstance(channel, dict)
         ]
         urls.append((f"{SITE}plugins/{app['id']}.html", max((str(d)[:10] for d in changed if d), default=today)))
-    return urls
+    return urls + write_author_pages(out, shell, apps, data)
