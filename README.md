@@ -110,6 +110,6 @@ npm run a11y
 
 ## License
 
-GPL-3.0-or-later: see [LICENSE.md](LICENSE.md).
+GPL-3.0-or-later: see [LICENSE.md](LICENSE.md). Third-party code the site serves, and its license, is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Not affiliated with Valve or the Decky Loader project.
