@@ -74,8 +74,9 @@ def screenshots(stats: dict) -> str:
     urls = [url for url in stats.get("screenshots") or [] if isinstance(url, str) and url.startswith("https://")][:4]
     if not urls:
         return ""
+    # A placeholder size (the audit wants one so the page does not jump); CSS height:auto keeps each picture's own ratio.
     pictures = "".join(
-        f'<a href="{escape(url)}" rel="noopener"><img src="{escape(url)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>'
+        f'<a href="{escape(url)}" rel="noopener"><img src="{escape(url)}" alt="" width="1280" height="800" loading="lazy" referrerpolicy="no-referrer"></a>'
         for url in urls
     )
     return f'<div class="shots">{pictures}</div>\n<p class="note">Pictures from its README, as its author posted them.</p>\n'
