@@ -184,3 +184,64 @@ def security_scans(scans: dict, reports: dict, vt_reports: dict | None = None) -
     if not tables:
         return "<p>Not scanned yet. The registry scans every ZIP it offers a few times a day, so a new release shows up here soon.</p>"
     return "".join(tables)
+
+
+def code_facts(scans: dict) -> str:
+    """What the registry's own audit says about the ZIP DeckyHub installs by default (stable, else pre-release): whether
+    GitHub holds a signed build attestation for it, and the internet hosts and paths outside Decky's folders named in
+    the plugin's own code. Each says what it can't tell; a part the registry hasn't checked yet says so."""
+    channel = scans.get("stable") or scans.get("prerelease") or {}
+    audit = channel.get("audit") if isinstance(channel.get("audit"), dict) else None
+    if not audit:
+        return ""
+    omitted = audit.get("omitted") if isinstance(audit.get("omitted"), dict) else {}
+
+    def listing(key: str, name: str) -> str:
+        items = audit.get(key)
+        if not isinstance(items, list) or not all(
+            isinstance(item, dict) and isinstance(item.get(name), str) for item in items
+        ):
+            return "<p>Not checked yet.</p>"
+        if not items:
+            return "<p>None found.</p>"
+        rows = "".join(
+            f"<li><code>{escape(item[name])}</code> <small>{escape(str(item.get('path', '')))}:{escape(str(item.get('line', '')))}</small></li>"
+            for item in items
+        )
+        more = omitted.get(key)
+        tail = (
+            f"<li>{int(more)} more, listed in the registry's <code>scans.json</code></li>"
+            if isinstance(more, int) and more > 0
+            else ""
+        )
+        return f'<ul class="code-facts">{rows}{tail}</ul>'
+
+    provenance = audit.get("provenance") if isinstance(audit.get("provenance"), dict) else None
+    if not provenance:
+        built = "Not checked yet."
+    elif provenance.get("result") == "verified":
+        run = provenance.get("run")
+        link = (
+            f' (<a href="{escape(run)}" rel="noopener">the run</a>)'
+            if isinstance(run, str) and run.startswith("https://github.com/")
+            else ""
+        )
+        built = (
+            f"Signed by GitHub: built by <code>{escape(str(provenance.get('workflow') or '?'))}</code> "
+            f"from <code>{escape(str(provenance.get('ref') or '?'))}</code>{link}."
+        )
+    elif provenance.get("result") == "none":
+        built = "None published. Most authors don't publish one; this doesn't mean the ZIP was changed."
+    else:
+        built = "Couldn't be checked."
+    return f"""<h3>What the code names</h3>
+<p class="note">For <code>{escape(str(channel.get("file", "")))}</code> ({escape(str(channel.get("tag", "")))}). These come from DeckyHub's own audit of the ZIP, without running it, and the app shows the same.</p>
+<h4>Build attestation</h4>
+<p>{built}</p>
+<p class="note">Says which workflow built this ZIP, not what its code does.</p>
+<h4>Internet addresses in the code</h4>
+{listing("hosts", "host")}
+<p class="note">Named in the plugin's own code: it may never contact them, and may contact others.</p>
+<h4>Paths outside Decky's folders</h4>
+{listing("outside", "target")}
+<p class="note">Named in the code; it may not write there. Decky Loader doesn't remove files there with the plugin.</p>"""
