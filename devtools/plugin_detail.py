@@ -10,7 +10,7 @@ from page_text import author_url, compact, fit, nice_date, owner_of, plain_notes
 from plugin_badges import NOT_REVIEWED, badges_of, safety_chips
 from plugin_data import store_activity, store_only, total_downloads, valid_count
 from remote_panel import remote_install_picker
-from scan_format import security_scans
+from scan_format import code_facts, security_scans
 
 
 def whats_new(releases: list | None, repo_url: str) -> str:
@@ -67,6 +67,19 @@ def install_steps(app: dict, name: str) -> str:
             "'s own installer and checks its SHA-256 whenever GitHub publishes one.",
         ]
     return "\n".join(f"<li><span>{step}</span></li>" for step in steps)
+
+
+def screenshots(stats: dict) -> str:
+    """Up to four pictures from the plugin's README (the registry's stats.json), said to be its author's own."""
+    urls = [url for url in stats.get("screenshots") or [] if isinstance(url, str) and url.startswith("https://")][:4]
+    if not urls:
+        return ""
+    # A placeholder size (the audit wants one so the page does not jump); CSS height:auto keeps each picture's own ratio.
+    pictures = "".join(
+        f'<a href="{escape(url)}" rel="noopener"><img src="{escape(url)}" alt="" width="1280" height="800" loading="lazy" referrerpolicy="no-referrer"></a>'
+        for url in urls
+    )
+    return f'<div class="shots">{pictures}</div>\n<p class="note">Pictures from its README, as its author posted them.</p>\n'
 
 
 def audit_facts(
@@ -168,6 +181,10 @@ def plugin_page(
         facts.append(
             f"<li><strong>{compact(github_count)}</strong>GitHub downloads{caveat if github_count else ''}</li>"
         )
+    if valid_count(stats.get("downloadsWeek")):
+        facts.append(
+            f"<li><strong>{compact(stats['downloadsWeek'])}</strong>GitHub downloads in the last 7 days (repeat downloads included)</li>"
+        )
     if store_count is not None:
         activity = (stats.get("store") or {}).get("activity")
         label = "Decky store downloads + updates" if activity else "Decky store downloads"
@@ -199,13 +216,14 @@ def plugin_page(
         else f"""<details class="more"><summary>Security scan details</summary>
 <p>Every ZIP DeckyHub offers is scanned with ClamAV and with YARA rules (YARA Forge's core set), and the same scans are shown in the app. The registry also sends each ZIP to VirusTotal and MetaDefender, uploading it if they haven't seen it yet, and their results are matched by the file's SHA-256.</p>
 {security_scans(scans, reports or {}, vt_reports)}
+{code_facts(scans)}
 <p class="note">DeckyHub doesn't make, review or vouch for {escape(name)}; it installs at your own risk. The scans only catch known malware, and malware can be built to get past them, so a clean scan isn't proof of safety. Only the <a href="https://plugins.deckbrew.xyz/">Decky plugin store</a> reviews plugins by hand. Check its repository before installing.</p>
 </details>"""
     )
     body = f"""{crumbs}
 <h1>{escape(shown)}</h1>
 <p class="lead">{escape(description)}</p>
-{store_note(app)}<p class="cta"><a class="btn" href="#how-to-install">{"Install from the Decky store" if store_only(app) else "Install with DeckyHub"}</a><a class="btn ghost" href="{escape(repo_url)}">Source on GitHub</a>{"" if store_only(app) else '<button type="button" class="btn ghost" id="remote-open" aria-haspopup="dialog">Send to device (experimental)</button>'}</p>
+{screenshots(stats)}{store_note(app)}<p class="cta"><a class="btn" href="#how-to-install">{"Install from the Decky store" if store_only(app) else "Install with DeckyHub"}</a><a class="btn ghost" href="{escape(repo_url)}">Source on GitHub</a>{"" if store_only(app) else '<button type="button" class="btn ghost" id="remote-open" aria-haspopup="dialog">Send to device (experimental)</button>'}</p>
 <h2 id="safety">Safety at a glance</h2>
 {safety_chips(badges)}
 <p class="note">{NOT_REVIEWED}</p>
