@@ -30,3 +30,11 @@ export function fakePage(t, globals = {}) {
   const querySelector = id => (elements.has(id) ? elements.get(id) : elements.set(id, fakeNode()).get(id));
   return { querySelector, root: { querySelector, ownerDocument: { createElement: fakeNode, head: fakeNode() }, dataset: {} } };
 }
+
+// Waits for what the page does next instead of a fixed time, so a slow machine only makes the test slower.
+export async function until(check, timeout = 5000) {
+  for (const end = Date.now() + timeout; !check(); ) {
+    if (Date.now() > end) throw new Error(`Timed out waiting for ${check}`);
+    await new Promise(resolve => setTimeout(resolve, 5));
+  }
+}

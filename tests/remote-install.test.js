@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import vm from 'node:vm';
-import { fakePage } from './helpers/fakePage.js';
+import { fakePage, until } from './helpers/fakePage.js';
 import { browserIdFor, connectionDiagnostics, defaultBrowserName, detailsFromPairingLink, deviceUrl, exchange, fingerprintBytes, init, pairingDetails } from '../docs/remote-install.js';
 
 test('pairing links accept only a private device address and a complete fingerprint', () => {
@@ -193,7 +193,9 @@ test('a request left over from another page is asked about once, and a finished 
       },
     });
     init(root);
-    await new Promise(resolve => setTimeout(resolve, 50));
+    await until(() => sent.length && Boolean(JSON.parse(saved)[0].pending) === !cleared);
+    // A second status question would come right after the first answer.
+    await new Promise(resolve => setTimeout(resolve, 20));
     const ops = sent.map(text => JSON.parse(text).op);
     assert.equal(ops[0], 'status');
     assert.equal(ops.filter(op => op === 'status').length, 1);
@@ -237,7 +239,7 @@ test('the camera reads a pairing QR code and starts pairing with it, and ignores
   await querySelector('#remote-scan-button').handlers.click();
   assert.match(querySelector('#remote-scan-status').textContent, /not a DeckyHub pairing code/);
   assert.equal(querySelector('#remote-address').value, '', 'a foreign QR code starts nothing');
-  await new Promise(resolve => setTimeout(resolve, 400));
+  await until(() => querySelector('#remote-address').value);
   assert.equal(querySelector('#remote-address').value, '192.168.1.20:8765');
   assert.equal(querySelector('#remote-fingerprint').value, 'ab'.repeat(32));
   assert.equal(stopped.length, 1, 'the camera is switched off once the code is read');
