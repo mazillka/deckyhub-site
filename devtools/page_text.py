@@ -80,7 +80,7 @@ def inline_markdown(text: str) -> str:
 def readme_steps(readme: str, heading: str) -> str:
     """The numbered steps under a README heading as <li> items (inline markdown rendered), so the
     website says what the README says."""
-    section = re.split(r"\n#{2,4} ", readme.replace("\r\n", "\n").split(heading, 1)[1], 1)[0]
+    section = re.split(r"\n#{2,4} ", readme.replace("\r\n", "\n").split(heading, 1)[1], maxsplit=1)[0]
     steps = re.findall(r"^\d+\. (.+)$", section, re.MULTILINE)
 
     # A long command stands on its own line, selectable in one tap, instead of getting lost mid-sentence.
