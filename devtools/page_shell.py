@@ -25,6 +25,8 @@ EXTRA_STYLE = """
 .crumbs{color:var(--dim);font-size:.9rem;margin:28px 0 6px}.crumbs a{color:var(--dim)}
 .plugin h1{margin-top:0}.plugin h2{font-size:1.25rem;margin:32px 0 10px;scroll-margin-top:72px}
 .lead{font-size:1.15rem;color:var(--muted);margin:0 0 18px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:0 0 8px}.shots img{width:100%;max-height:220px;object-fit:contain;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.code-facts{padding-left:20px;overflow-wrap:anywhere}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .facts li{min-width:0;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--muted);font-size:.9rem}.facts li.wide{grid-column:1/-1}.facts strong{display:block;color:var(--text);font-size:1.05rem}
 .badges{display:grid;gap:8px;margin:0;padding:0;list-style:none}.badges li{color:var(--muted)}.badges .badge{white-space:normal}

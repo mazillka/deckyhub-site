@@ -34,6 +34,29 @@ class PluginPageTests(unittest.TestCase):
         self.assertIn('<a href="https://ko-fi.com/someone" rel="noopener">Support on Ko Fi</a>', page)
         self.assertNotIn("Support on", self.page({}))
 
+    def test_readme_pictures_show_as_the_authors_own_and_only_over_https(self):
+        page = self.page({"screenshots": ["https://raw.githubusercontent.com/o/r/HEAD/a.png", "http://x.org/b.png"]})
+        self.assertIn('<img src="https://raw.githubusercontent.com/o/r/HEAD/a.png"', page)
+        self.assertNotIn("x.org/b.png", page)
+        self.assertIn("as its author posted them", page)
+        self.assertNotIn('class="shots"', self.page({}))
+
+    def test_the_audit_says_what_the_code_names_and_what_it_hasnt_checked(self):
+        clean = {"clamav": {"result": "clean"}, "tag": "v1", "file": "p.zip"}
+        audit = {
+            "provenance": {"result": "none"},
+            "hosts": [{"host": "api.steamgriddb.com", "path": "main.py", "line": 4}],
+            "outside": [{"target": "/etc/udev/rules.d/99-x.rules", "path": "install.sh", "line": 2}],
+        }
+        page = self.page(scans={"stable": {**clean, "audit": audit}})
+        self.assertIn("this doesn't mean the ZIP was changed", page)
+        self.assertIn("<code>api.steamgriddb.com</code> <small>main.py:4</small>", page)
+        self.assertIn("<code>/etc/udev/rules.d/99-x.rules</code>", page)
+        older = self.page(scans={"stable": {**clean, "audit": {"result": "complete"}}})
+        self.assertEqual(
+            older.count("Not checked yet."), 3, "a report from before these checks never reads as none found"
+        )
+
     def test_the_page_offers_a_youtube_search_for_the_encoded_name(self):
         shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
         html = plugin_pages.plugin_page(shell, {**APP, "name": 'A & "B"?'}, {}, {}, {}, [APP])
