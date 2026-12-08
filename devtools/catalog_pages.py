@@ -6,7 +6,7 @@ from html import escape
 from page_shell import SITE, PageSpec, json_ld, page
 from page_text import compact, fit, owner_of, slug
 from plugin_badges import NOT_REVIEWED, flags_of
-from plugin_data import store_only, total_downloads
+from plugin_data import store_only, total_downloads, valid_count
 
 # What the numbers on a card mean. The long tooltip is repeated on every card of the home page's short list; the
 # catalog and the category pages say it once above their cards instead of 600 times.
@@ -50,6 +50,25 @@ def by_downloads(apps: list[dict], data: dict) -> list[dict]:
 def popular_cards(apps: list[dict], data: dict, count: int = 12, prefix: str = "plugins/") -> str:
     """The home page's short list: the most downloaded plugins, linking to their pages."""
     return "\n".join(card(app, data, prefix, tip=True) for app in by_downloads(apps, data)[:count])
+
+
+def rising_section(apps: list[dict], data: dict, count: int = 6) -> str:
+    """The plugins with the most GitHub downloads in the last 7 days (the registry's downloadsWeek), or nothing
+    while none has a count from a week ago."""
+    week = {app["id"]: (data["stats"].get(app["repo"].casefold()) or {}).get("downloadsWeek") for app in apps}
+    rising = sorted(
+        (app for app in apps if valid_count(week[app["id"]]) and week[app["id"]] > 0), key=lambda app: -week[app["id"]]
+    )
+    if not rising:
+        return ""
+    cards = chr(10).join(card(app, data) for app in rising[:count])
+    return f"""<h2>Rising this week</h2>
+<p class="note">Most GitHub downloads in the last 7 days, repeat downloads included.</p>
+<div class="catalog">
+{cards}
+</div>
+<h2>All plugins</h2>
+"""
 
 
 FILTER_JS = """(function(){var q=document.getElementById("q"),cards=[].slice.call(document.querySelectorAll("#list .app")),chips=[].slice.call(document.querySelectorAll(".chips button[data-cat]")),ages=[].slice.call(document.querySelectorAll(".chips button[data-age]")),store=document.getElementById("store-only"),count=document.getElementById("count"),cat="",age=0,inStore=false;
@@ -168,7 +187,7 @@ def catalog_page(shell: dict[str, str], apps: list[dict], data: dict) -> str:
 <link rel="modulepreload" href="/remote-core.js"><link rel="modulepreload" href="/remote-i18n.js"><link rel="modulepreload" href="/remote-plugins.js"><link rel="modulepreload" href="/remote-updates.js"><link rel="modulepreload" href="/remote-scan.js"><link rel="modulepreload" href="/remote-share.js"><link rel="modulepreload" href="/remote-session.js"><link rel="modulepreload" href="/remote-devices.js"><link rel="modulepreload" href="/remote-pairing.js"><link rel="modulepreload" href="/remote-request.js"><link rel="modulepreload" href="/remote-notify.js"><script type="module" src="/remote-install.js"></script>
 <p class="lead">{len(apps)} Decky Loader plugins, most downloaded first. Install any of them from Gaming Mode with <a href="/">DeckyHub</a>, which also checks them for updates.</p>
 <p class="note">Every plugin belongs to its authors. DeckyHub doesn't make, review or vouch for them, and a plugin's page shows its notes (AI help, root, audit warnings) and security scans; <a href="/plugins/known-issues.html">Known issues</a> lists every plugin with a warning. Missing one? <a href="/contribute/">Add a plugin</a>. To follow new and updated plugins, subscribe to the <a href="https://github.com/mazillka/deckyhub-registry/releases.atom">plugin list feed</a>.</p>
-<div class="filters"><input id="q" type="search" placeholder="Search plugins" aria-label="Search plugins" autocomplete="off"><details class="more" id="filter-box"><summary>Filters</summary><div class="chips" role="group" aria-label="Categories">{chips}</div><div class="chips" role="group" aria-label="Latest release">{ages}</div></details></div>
+{rising_section(apps, data)}<div class="filters"><input id="q" type="search" placeholder="Search plugins" aria-label="Search plugins" autocomplete="off"><details class="more" id="filter-box"><summary>Filters</summary><div class="chips" role="group" aria-label="Categories">{chips}</div><div class="chips" role="group" aria-label="Latest release">{ages}</div></details></div>
 {CARD_LEGEND}
 <p class="note" id="count" aria-live="polite">{len(apps)} plugins</p>
 <div class="catalog" id="list">
