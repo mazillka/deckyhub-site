@@ -246,6 +246,18 @@ class PluginPageTests(unittest.TestCase):
         self.assertIn("c._t=", catalog)
         self.assertNotIn("dataset.text", catalog)
 
+    def test_rising_this_week_lists_plugins_downloaded_this_week_and_is_left_out_before_there_is_a_count(self):
+        shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
+        quiet = plugin_pages.catalog_page(
+            shell, [APP], {"stats": {"mwgih/deckymultiframegen": {"downloads": 900}}, "scans": {}}
+        )
+        self.assertNotIn("Rising this week", quiet)
+        stats = {"downloads": 900, "downloadsWeek": 42}
+        rising = plugin_pages.catalog_page(shell, [APP], {"stats": {"mwgih/deckymultiframegen": stats}, "scans": {}})
+        self.assertIn("<h2>Rising this week</h2>", rising)
+        page = plugin_pages.plugin_page(shell, APP, stats, {}, {}, [APP])
+        self.assertIn("<strong>42</strong>GitHub downloads in the last 7 days", page)
+
     def test_plugins_that_share_a_name_get_the_owner_in_their_page_title(self):
         shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
         alone = plugin_pages.plugin_page(shell, APP, {}, {}, {}, [APP])

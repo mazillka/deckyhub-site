@@ -180,6 +180,10 @@ def plugin_page(
         facts.append(
             f"<li><strong>{compact(github_count)}</strong>GitHub downloads{caveat if github_count else ''}</li>"
         )
+    if valid_count(stats.get("downloadsWeek")):
+        facts.append(
+            f"<li><strong>{compact(stats['downloadsWeek'])}</strong>GitHub downloads in the last 7 days (repeat downloads included)</li>"
+        )
     if store_count is not None:
         activity = (stats.get("store") or {}).get("activity")
         label = "Decky store downloads + updates" if activity else "Decky store downloads"
