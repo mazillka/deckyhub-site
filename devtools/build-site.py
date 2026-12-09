@@ -458,12 +458,12 @@ for path in (
     page_file.write_text(text, encoding="utf-8")
 
 # GitHub Pages can't send security headers, so every page carries them as meta tags. Styles are inline;
-# Outside requests are shields.io badges, the registry editor, and pinned Remote Install connections.
+# Outside requests are shields.io badges, the plugins' README pictures (GitHub, which redirects attachments to githubusercontent.com), the registry editor, and pinned Remote Install connections.
 # Scripts: the site's own files, and each page's own inline scripts by their hash (SCRIPTS below). Not
 # 'unsafe-inline': the site holds the tokens of paired devices, so text that slipped into a page unescaped
 # must not be able to run. Inline event handlers (onclick="...") don't run either; use addEventListener.
 CSP = (
-    "default-src 'self'; script-src 'self'SCRIPTS https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://img.shields.io; "
+    "default-src 'self'; script-src 'self'SCRIPTS https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://img.shields.io https://github.com https://*.githubusercontent.com; "
     "connect-src 'self' https://raw.githubusercontent.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'"
 )
 for html_file in out.rglob("*.html"):
