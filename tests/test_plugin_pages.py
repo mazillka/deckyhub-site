@@ -39,6 +39,8 @@ class PluginPageTests(unittest.TestCase):
         self.assertIn('<img src="https://raw.githubusercontent.com/o/r/HEAD/a.png"', page)
         self.assertNotIn("x.org/b.png", page)
         self.assertIn("as its author posted them", page)
+        self.assertIn('id="shot-view"', page)
+        self.assertNotIn('id="shot-view"', self.page({}))
         self.assertNotIn('class="shots"', self.page({}))
 
     def test_the_audit_says_what_the_code_names_and_what_it_hasnt_checked(self):
