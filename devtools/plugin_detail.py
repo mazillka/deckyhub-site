@@ -69,6 +69,14 @@ def install_steps(app: dict, name: str) -> str:
     return "\n".join(f"<li><span>{step}</span></li>" for step in steps)
 
 
+SHOT_VIEWER = """(function(){var d=document.getElementById("shot-view"),l=[].slice.call(document.querySelectorAll(".shots a")),i=0;if(!d||!d.showModal)return;
+function show(n){i=(n+l.length)%l.length;d.querySelector("img").src=l[i].href}
+l.forEach(function(a,n){a.addEventListener("click",function(e){e.preventDefault();show(n);d.showModal()})});
+d.querySelector(".prev").onclick=function(){show(i-1)};d.querySelector(".next").onclick=function(){show(i+1)};d.querySelector(".close").onclick=function(){d.close()};
+d.addEventListener("click",function(e){if(e.target===d)d.close()});
+d.addEventListener("keydown",function(e){if(e.key==="ArrowLeft")show(i-1);else if(e.key==="ArrowRight")show(i+1)})})();"""
+
+
 def screenshots(stats: dict) -> str:
     """Up to four pictures from the plugin's README (the registry's stats.json), said to be its author's own."""
     urls = [url for url in stats.get("screenshots") or [] if isinstance(url, str) and url.startswith("https://")][:4]
@@ -79,7 +87,15 @@ def screenshots(stats: dict) -> str:
         f'<a href="{escape(url)}" rel="noopener"><img src="{escape(url)}" alt="" width="1280" height="800" loading="lazy" referrerpolicy="no-referrer"></a>'
         for url in urls
     )
-    return f'<div class="shots">{pictures}</div>\n<p class="note">Pictures from its README, as its author posted them.</p>\n'
+    # Without JavaScript each picture is still a link to the full image; the script opens it in a dialog instead.
+    viewer = (
+        '<dialog id="shot-view" class="shot-view" aria-label="Screenshot viewer"><img alt="" width="1280" height="800">'
+        '<button type="button" class="prev" aria-label="Previous picture">‹</button>'
+        '<button type="button" class="next" aria-label="Next picture">›</button>'
+        '<button type="button" class="close" aria-label="Close">×</button></dialog>\n'
+        f"<script>{SHOT_VIEWER}</script>\n"
+    )
+    return f'<div class="shots">{pictures}</div>\n<p class="note">Pictures from its README, as its author posted them.</p>\n{viewer}'
 
 
 def audit_facts(
