@@ -89,7 +89,7 @@ def screenshots(stats: dict) -> str:
     )
     # Without JavaScript each picture is still a link to the full image; the script opens it in a dialog instead.
     viewer = (
-        '<dialog id="shot-view" class="shot-view" aria-label="Screenshot viewer"><img alt="">'
+        '<dialog id="shot-view" class="shot-view" aria-label="Screenshot viewer"><img alt="" width="1280" height="800">'
         '<button type="button" class="prev" aria-label="Previous picture">‹</button>'
         '<button type="button" class="next" aria-label="Next picture">›</button>'
         '<button type="button" class="close" aria-label="Close">×</button></dialog>\n'
