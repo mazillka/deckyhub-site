@@ -26,6 +26,7 @@ EXTRA_STYLE = """
 .plugin h1{margin-top:0}.plugin h2{font-size:1.25rem;margin:32px 0 10px;scroll-margin-top:72px}
 .lead{font-size:1.15rem;color:var(--muted);margin:0 0 18px}
 .shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:0 0 8px}.shots img{width:100%;height:auto;max-height:220px;object-fit:contain;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.shots a{cursor:zoom-in}.shot-view{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh;color:#fff}.shot-view::backdrop{background:rgba(0,0,0,.85)}.shot-view img{position:absolute;inset:56px 64px;width:calc(100% - 128px);height:calc(100% - 112px);object-fit:contain}.shot-view button{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;width:44px;height:44px;font-size:1.8rem;line-height:1;cursor:pointer}.shot-view button:hover,.shot-view button:focus-visible{background:rgba(255,255,255,.3)}.shot-view .prev{left:10px;top:50%}.shot-view .next{right:10px;top:50%}.shot-view .close{right:10px;top:10px}
 .code-facts{padding-left:20px;overflow-wrap:anywhere}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .facts li{min-width:0;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--muted);font-size:.9rem}.facts li.wide{grid-column:1/-1}.facts strong{display:block;color:var(--text);font-size:1.05rem}
