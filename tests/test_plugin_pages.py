@@ -43,6 +43,19 @@ class PluginPageTests(unittest.TestCase):
         self.assertNotIn('id="shot-view"', self.page({}))
         self.assertNotIn('class="shots"', self.page({}))
 
+    def test_videos_are_listed_from_youtube_only_and_escaped(self):
+        shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
+        videos = [
+            {"title": "Setup <b>guide</b>", "channel": "Some Channel", "url": "https://youtu.be/abc"},
+            {"title": "Elsewhere", "channel": "X", "url": "https://example.com/v"},
+        ]
+        page = plugin_pages.plugin_page(shell, APP, {}, {}, {}, [APP], videos=videos)
+        self.assertIn('<a href="https://youtu.be/abc" rel="noopener">Setup &lt;b&gt;guide&lt;/b&gt;</a>', page)
+        self.assertIn("Some Channel", page)
+        self.assertNotIn("example.com/v", page)
+        self.assertIn("doesn't review or vouch", page)
+        self.assertNotIn('id="videos"', self.page({}))
+
     def test_the_audit_says_what_the_code_names_and_what_it_hasnt_checked(self):
         clean = {"clamav": {"result": "clean"}, "tag": "v1", "file": "p.zip"}
         audit = {

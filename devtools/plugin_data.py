@@ -29,6 +29,9 @@ VIRUSTOTAL_URL = REGISTRY_RAW + "virustotal-reports/reports.json"
 WARNINGS_URL = REGISTRY_RAW + "refs/heads/main/registry/warnings.json"
 
 
+VIDEOS_URL = REGISTRY_RAW + "refs/heads/main/registry/videos.json"
+
+
 def warning_texts(table: dict) -> dict[str, tuple[str, str]]:
     """{id: (label, hint)} of a warnings.json table, leaving out an entry that lacks either."""
     return {
@@ -104,6 +107,7 @@ def load_data() -> dict:
         "reports": fetch_json(METADEFENDER_URL, "reports"),
         "vt": fetch_json(VIRUSTOTAL_URL, "reports"),
         "releases": fetch_json(RELEASES_URL, "releases"),
+        "videos": {repo.casefold(): items for repo, items in fetch_json(VIDEOS_URL, "videos").items()},
         "warnings": {**WARNINGS, **warning_texts(fetch_json(WARNINGS_URL, "warnings"))},
     }
 
