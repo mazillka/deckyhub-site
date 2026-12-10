@@ -1,5 +1,6 @@
 """A plugin's own page, plugins/<id>.html: its facts, badges, install steps, release notes and scans."""
 
+import re
 from html import escape
 from urllib.parse import quote
 
@@ -98,6 +99,28 @@ def screenshots(stats: dict) -> str:
     return f'<div class="shots">{pictures}</div>\n<p class="note">Pictures from its README, as its author posted them.</p>\n{viewer}'
 
 
+def videos_section(videos: list | None) -> str:
+    """Videos about the plugin from the registry's videos.json: YouTube links only, at most five, all text escaped."""
+    items = [
+        item
+        for item in (videos or [])[:5]
+        if isinstance(item, dict)
+        and all(isinstance(item.get(key), str) and item[key] for key in ("title", "channel", "url"))
+        and re.match(r"https://(www\.)?(youtube\.com|youtu\.be)/", item["url"])
+    ]
+    if not items:
+        return ""
+    links = "".join(
+        f'<li><a href="{escape(item["url"])}" rel="noopener">{escape(item["title"])}</a> <span style="color:var(--dim)">· {escape(item["channel"])}</span></li>'
+        for item in items
+    )
+    return (
+        f'<h2 id="videos">Videos about it</h2>\n<ul>{links}</ul>\n'
+        '<p class="note">Added by pull request to the DeckyHub registry. A video is listed because it is about this plugin; '
+        "DeckyHub doesn't review or vouch for what is said in it.</p>\n"
+    )
+
+
 def audit_facts(
     app: dict,
     stats: dict,
@@ -166,6 +189,7 @@ def plugin_page(
     vt_reports: dict | None = None,
     *,
     releases: list | None = None,
+    videos: list | None = None,
     same_author: list[dict] | None = None,
     shares_name: bool = False,
 ) -> str:
@@ -248,7 +272,7 @@ def plugin_page(
 <p class="note">Browsing this plugin on GitHub? The free <a href="https://github.com/mazillka/deckyhub-ext">Deckyhub browser extension</a> shows these labels and scans there.</p>
 </details>
 <ul class="facts">{"".join(facts)}<li class="wide"><strong><a href="{escape(repo_url)}">{escape(repo)}</a></strong>Repository</li></ul>
-<p class="note"><a href="https://www.youtube.com/results?search_query={quote(name + " Decky", safe="")}">Search YouTube</a> for videos about it (what the search finds isn't checked).</p>
+{videos_section(videos)}<p class="note"><a href="https://www.youtube.com/results?search_query={quote(name + " Decky", safe="")}">Search YouTube</a> for videos about it (what the search finds isn't checked).</p>
 {"" if store_only(app) else whats_new(releases, repo_url)}
 <h2 id="how-to-install">How to install</h2>
 <ol class="steps">

@@ -229,6 +229,7 @@ def write_pages(out, apps: list[dict], releases_page: str, data: dict) -> list[t
                 reports,
                 data.get("vt"),
                 releases=(data.get("releases") or {}).get(key),
+                videos=(data.get("videos") or {}).get(key),
                 same_author=by_author[owner_of(app).casefold()],
                 shares_name=name_counts[app["name"].casefold()] > 1,
             ),
