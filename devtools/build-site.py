@@ -100,8 +100,15 @@ def fetch_releases() -> list[dict]:
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
     try:
-        with urllib.request.urlopen(urllib.request.Request(RELEASES_URL, headers=headers), timeout=30) as response:
-            return [release for release in json.load(response) if not release.get("draft")]
+        releases, page, batch = [], 1, None
+        # GitHub returns at most 100 releases per page; a short page is the last one.
+        while batch is None or len(batch) == 100:
+            request = urllib.request.Request(f"{RELEASES_URL}&page={page}", headers=headers)
+            with urllib.request.urlopen(request, timeout=30) as response:
+                batch = json.load(response)
+            releases += batch
+            page += 1
+        return [release for release in releases if not release.get("draft")]
     except Exception as error:  # noqa: BLE001 - the site goes out without release notes
         print(f"warning: no release notes: {error}", file=sys.stderr)
         return []
@@ -381,6 +388,13 @@ press_page = plugin_pages.page(
         current="press",
     ),
 )
+# The downloads badge (here and in DeckyHub's README): shields.io's own GitHub badge counts only 100 releases.
+# shortcut: if GitHub can't be read, the badge is broken until the next daily build.
+if releases:
+    total = sum(asset["download_count"] for release in releases for asset in release["assets"])
+    badge = {"schemaVersion": 1, "label": "downloads", "color": "1d75cc"}
+    badge["message"] = f"{round(total / 1000)}k" if total >= 1000 else str(total)
+    (out / "downloads.json").write_text(json.dumps(badge), encoding="utf-8")
 (out / "press.html").write_text(press_page, encoding="utf-8")
 (out / "press").mkdir(exist_ok=True)
 (out / "press" / "index.html").write_text(press_page, encoding="utf-8")
