@@ -108,6 +108,15 @@ npm run a11y
 - [deckyhub-ext](https://github.com/mazillka/deckyhub-ext): the browser extension that shows safety information on GitHub
 - [deckyhub](https://github.com/mazillka/deckyhub): all the DeckyHub repositories in one clone
 
+## Thanks
+
+DeckyHub is built for [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader). Thank you to the [Decky Loader team](https://github.com/SteamDeckHomebrew) and its contributors for the plugin loader and the libraries that plugins are built with.
+
+Many listed plugins were found through two community catalogs. Thank you to their authors:
+
+- [Decky Extended Plugins](https://decky-extended-plugins.beallio.com/) by [beallio](https://github.com/beallio): a community catalog of the Decky store plus community plugins, with a [security audit](https://decky-extended-plugins.beallio.com/audit).
+- [Decky Plugins Explorer](https://safetzahirovic.github.io/decky-plugins-explorer/) by [SafetZahirovic](https://github.com/SafetZahirovic): a nightly crawl of every public GitHub repository with a Decky `plugin.json`.
+
 ## License
 
 GPL-3.0-or-later: see [LICENSE.md](LICENSE.md). Third-party code the site serves, and its license, is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
