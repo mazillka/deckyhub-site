@@ -23,7 +23,7 @@
 
 ## 2. Розробка
 
-Почніть із [шаблону плагіна Decky](https://github.com/SteamDeckHomebrew/decky-plugin-template), далі:
+Почніть із [шаблону плагіна Decky](https://github.com/SteamDeckHomebrew/decky-plugin-template) або з [шаблону DeckyHub](https://github.com/mazillka/deckyhub-plugin-template), робочий процес релізу якого сам записує ваш репозиторій у ZIP, далі:
 
 - **`plugin.json`:** справжня `name` (саме та, яку ви вкажете в списку), `author` і блок `publish` (теги, опис, зображення), якщо ви використовуєте магазин Decky.
 - **`package.json`:** вкажіть у `repository` **власний репозиторій** (`https://github.com/owner/name`), а `version` має збігатися з версією релізу. Репозиторій шаблону в цьому полі нічого не каже про ваш плагін, тому DeckyHub його ігнорує. Це має бути той `package.json`, що запакований у ZIP релізу; підтримуються форми `https://github.com/owner/name`, `git+https://github.com/owner/name.git`, `git@github.com:owner/name.git`, `github:owner/name` або об'єкт з адресою в `url` (якщо в `package.json` її немає, береться той самий ключ із `plugin.json`). Якщо репозиторію немає або він інший, DeckyHub не може перевірити, який проєкт перед ним, і вимикає встановлення й оновлення («Не вдалося перевірити ідентичність встановленого плагіна»).

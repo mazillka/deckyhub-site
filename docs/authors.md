@@ -23,7 +23,7 @@ This is the life of a Decky plugin as DeckyHub sees it: what to do at each stage
 
 ## 2. Build
 
-Start from the [Decky plugin template](https://github.com/SteamDeckHomebrew/decky-plugin-template), then:
+Start from the [Decky plugin template](https://github.com/SteamDeckHomebrew/decky-plugin-template) or from [DeckyHub's template](https://github.com/mazillka/deckyhub-plugin-template), whose release workflow writes your repository into the ZIP for you, then:
 
 - **`plugin.json`:** a real `name` (exactly what you will list), an `author`, and a `publish` block (tags, description, image) if you use the Decky store.
 - **`package.json`:** set `repository` to **your own repository** (`https://github.com/owner/name`) and `version` to the release version. The template's repository in this field says nothing about your plugin, so DeckyHub ignores it. The `package.json` must be the one packed in your release ZIP, and these forms are read: `https://github.com/owner/name`, `git+https://github.com/owner/name.git`, `git@github.com:owner/name.git`, `github:owner/name`, or an object with the address in `url` (the same key in `plugin.json` is used if `package.json` has none). A missing or different repository means DeckyHub cannot verify which project an installed copy is, and it disables installs and updates for it ("Installed plugin identity could not be verified").
