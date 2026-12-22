@@ -498,9 +498,11 @@ for html_file in out.rglob("*.html"):
         }
     )
     policy = policy.replace("SCRIPTS", "".join(" " + source for source in hashes))
+    # Lets search results show a page's picture full size, not as a thumbnail. A noindex page says its own robots.
+    preview_size = "" if 'name="robots"' in text else '\n<meta name="robots" content="max-image-preview:large">'
     text = text.replace(
         "<head>",
-        f'<head>\n<meta http-equiv="Content-Security-Policy" content="{policy}">\n<meta name="referrer" content="strict-origin-when-cross-origin">',
+        f'<head>\n<meta http-equiv="Content-Security-Policy" content="{policy}">\n<meta name="referrer" content="strict-origin-when-cross-origin">{preview_size}',
         1,
     )
     html_file.write_text(text, encoding="utf-8")
