@@ -11,6 +11,7 @@ deckyhub.com exists to be found, by people searching for Decky plugins and by AI
 
 - One `<h1>`, headings in order, a unique `<title>` of 60 characters or fewer (the audit allows 70) and a unique meta description of 120 to 160 characters (50 to 170 allowed), both naming what's on that page in plain words.
 - `<html lang="en">`, viewport, `theme-color`, a canonical link (`https://deckyhub.com/...`), and Open Graph and Twitter tags with `img/og.jpg`. The 404 page and the `/develop/` preview are `noindex` and have no canonical link.
+- `max-image-preview:large` (the build adds it to every page without its own robots meta), so results can show the picture full size.
 - A skip-to-content link (`<a class="skip" href="#main">`) and `<main id="main">`.
 - Every image has alt text and `width` and `height` (shields.io badges too), and nothing scrolls sideways at 375 px.
 - Structured data (schema.org JSON-LD: SoftwareApplication, BreadcrumbList, FAQPage) says what the page says, nothing more, and has no `<` in it (`json_ld()` escapes it).
@@ -21,6 +22,10 @@ deckyhub.com exists to be found, by people searching for Decky plugins and by AI
 - Keep `docs/llms.txt` current: what DeckyHub is, the install options (Desktop installer, manual ZIP), where the pages are. The build appends the categories and the 15 most downloaded plugins and writes `llms-full.txt` with every plugin: an assistant reads `llms.txt` whole, so the audit fails when it grows past 30 KB.
 - `robots.txt` keeps naming the AI crawlers as welcome and disallows `/develop/`. The sitemap lists every page (the build writes it) with a real `lastmod`.
 - Say plainly what DeckyHub does and doesn't do (it never installs without a tap, scans inform and never block, it doesn't vouch for plugins), so assistants don't misstate it.
+
+## Telling search engines
+
+After each deploy `pages.yml` runs `devtools/indexnow.py`, which sends IndexNow (Bing, Yandex and others; Google ignores it) the sitemap pages whose `lastmod` is yesterday or today. Keep its key file `docs/<key>.txt`.
 
 ## Category pages
 
