@@ -16,8 +16,6 @@ from plugin_badges import badges_of
 from scan_format import scan_kind
 
 FOLDER = Path(os.environ["DECKYHUB_REGISTRY"]).parent if os.environ.get("DECKYHUB_REGISTRY") else None
-# shortcut: a registry branch without the files is skipped, make this a failure once they're on the registry's main.
-MISSING = FOLDER is None or not (FOLDER / "warnings.json").exists()
 SHA = "a" * 64
 
 
@@ -25,7 +23,7 @@ def read(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@unittest.skipIf(MISSING, "needs DECKYHUB_REGISTRY, a registry checkout that has warnings.json")
+@unittest.skipIf(FOLDER is None, "set DECKYHUB_REGISTRY to a registry/apps.json")
 class RegistryContractTests(unittest.TestCase):
     def test_the_fallback_copy_is_the_registrys_warnings_json(self):
         self.assertEqual(read(ROOT / "devtools" / "warnings.json"), read(FOLDER / "warnings.json"))
