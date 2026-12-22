@@ -1,15 +1,14 @@
 // The Paired devices list shows the registry's shared warning cases (registry/contract-cases.json) like the other
 // readers do. DECKYHUB_REGISTRY is a checkout's registry/apps.json (CI sets it).
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { describe } from "../docs/remote-plugins.js";
 
 const folder = process.env.DECKYHUB_REGISTRY ? dirname(process.env.DECKYHUB_REGISTRY) : "";
 const read = (name) => JSON.parse(readFileSync(join(folder, name), "utf8"));
-// shortcut: a registry branch without the files is skipped, make this a failure once they're on the registry's main.
-const skip = !(folder && existsSync(join(folder, "warnings.json"))) && "needs a registry checkout with warnings.json";
+const skip = !folder && "set DECKYHUB_REGISTRY to a registry/apps.json";
 
 const element = () => ({
   children: [],

@@ -59,6 +59,8 @@ for path in pages:
             problems.append(f"{rel}: structured data (JSON-LD) is not valid JSON")
     if re.search(r'name="robots"[^>]*noindex', text) and not not_found and not preview:
         problems.append(f"{rel}: noindex on a page that should be found")
+    if not not_found and not preview and "max-image-preview:large" not in text:
+        problems.append(f"{rel}: no max-image-preview:large")
     if "<html lang=" not in text:
         problems.append(f"{rel}: no html lang")
     if 'name="viewport"' not in text:
