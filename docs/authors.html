@@ -60,10 +60,10 @@ blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid var(--accent);ba
 <li>Write one sentence on what it does. A plugin without a description gets a <strong>No description</strong> badge.</li>
 </ul>
 <h2 id="2-build">2. Build</h2>
-<p>Start from the <a href="https://github.com/SteamDeckHomebrew/decky-plugin-template">Decky plugin template</a>, then:</p>
+<p>Start from the <a href="https://github.com/SteamDeckHomebrew/decky-plugin-template">Decky plugin template</a> or from <a href="https://github.com/mazillka/deckyhub-plugin-template">DeckyHub's template</a>, whose release workflow writes your repository into the ZIP for you, then:</p>
 <ul>
 <li><strong><code>plugin.json</code>:</strong> a real <code>name</code> (exactly what you will list), an <code>author</code>, and a <code>publish</code> block (tags, description, image) if you use the Decky store.</li>
-<li><strong><code>package.json</code>:</strong> set <code>repository</code> to <strong>your own repository</strong> (<code>https://github.com/owner/name</code>) and <code>version</code> to the release version. The template's repository in this field says nothing about your plugin, so DeckyHub ignores it. A missing or different repository means DeckyHub cannot verify which project an installed copy is, and it disables installs and updates for it ("Installed plugin identity could not be verified").</li>
+<li><strong><code>package.json</code>:</strong> set <code>repository</code> to <strong>your own repository</strong> (<code>https://github.com/owner/name</code>) and <code>version</code> to the release version. The template's repository in this field says nothing about your plugin, so DeckyHub ignores it. The <code>package.json</code> must be the one packed in your release ZIP, and these forms are read: <code>https://github.com/owner/name</code>, <code>git+https://github.com/owner/name.git</code>, <code>git@github.com:owner/name.git</code>, <code>github:owner/name</code>, or an object with the address in <code>url</code> (the same key in <code>plugin.json</code> is used if <code>package.json</code> has none). A missing or different repository means DeckyHub cannot verify which project an installed copy is, and it disables installs and updates for it ("Installed plugin identity could not be verified").</li>
 <li>Keep the source readable and ship the code that is in the repository: scripts or programs that are only in the release get the <strong>Code not in its repo</strong> warning.</li>
 <li>Prefer current dependencies. Bundled libraries with published flaws get <strong>Known vulnerabilities</strong>.</li>
 </ul>
@@ -135,6 +135,7 @@ blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid var(--accent);ba
 <ul>
 <li><strong>DeckyHub:</strong> open an issue or a pull request in <a href="https://github.com/mazillka/deckyhub-registry">deckyhub-registry</a>, or use the <a href="https://deckyhub.com/contribute/editor.html">registry editor</a>. The entry needs your repository (<code>owner/name</code>), the plugin's name as <code>plugin.json</code> reports it, a category and the asset filter. The registry's checks confirm the repository, exactly one matching ZIP per channel, and the name.</li>
 <li><strong>Decky store:</strong> if you distribute there only, set <code>"store": true</code> on your entry. DeckyHub still lists it, shows the Decky install steps and offers no GitHub download.</li>
+<li><strong>Icon (optional):</strong> to show a logo instead of your plugin's initials, open a pull request against <code>develop</code> in <a href="https://github.com/mazillka/deckyhub-registry">deckyhub-registry</a> with a square PNG you have permission to share (up to 256 × 256 pixels and 64 KiB) at <code>registry/icons/&lt;owner&gt;/&lt;repo&gt;.png</code> (lowercase), add <code>"owner/repo"</code> to <code>registry/icons.json</code> in alphabetical order, and name the source of the artwork. DeckyHub loads icons only from its registry, never from authors' sites.</li>
 </ul>
 <h2 id="7-after-you-ship">7. After you ship</h2>
 <ul>

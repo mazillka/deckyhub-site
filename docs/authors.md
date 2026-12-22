@@ -23,10 +23,10 @@ This is the life of a Decky plugin as DeckyHub sees it: what to do at each stage
 
 ## 2. Build
 
-Start from the [Decky plugin template](https://github.com/SteamDeckHomebrew/decky-plugin-template), then:
+Start from the [Decky plugin template](https://github.com/SteamDeckHomebrew/decky-plugin-template) or from [DeckyHub's template](https://github.com/mazillka/deckyhub-plugin-template), whose release workflow writes your repository into the ZIP for you, then:
 
 - **`plugin.json`:** a real `name` (exactly what you will list), an `author`, and a `publish` block (tags, description, image) if you use the Decky store.
-- **`package.json`:** set `repository` to **your own repository** (`https://github.com/owner/name`) and `version` to the release version. The template's repository in this field says nothing about your plugin, so DeckyHub ignores it. A missing or different repository means DeckyHub cannot verify which project an installed copy is, and it disables installs and updates for it ("Installed plugin identity could not be verified").
+- **`package.json`:** set `repository` to **your own repository** (`https://github.com/owner/name`) and `version` to the release version. The template's repository in this field says nothing about your plugin, so DeckyHub ignores it. The `package.json` must be the one packed in your release ZIP, and these forms are read: `https://github.com/owner/name`, `git+https://github.com/owner/name.git`, `git@github.com:owner/name.git`, `github:owner/name`, or an object with the address in `url` (the same key in `plugin.json` is used if `package.json` has none). A missing or different repository means DeckyHub cannot verify which project an installed copy is, and it disables installs and updates for it ("Installed plugin identity could not be verified").
 - Keep the source readable and ship the code that is in the repository: scripts or programs that are only in the release get the **Code not in its repo** warning.
 - Prefer current dependencies. Bundled libraries with published flaws get **Known vulnerabilities**.
 
@@ -67,6 +67,7 @@ If your plugin really needs one of them, say why in its README.
 
 - **DeckyHub:** open an issue or a pull request in [deckyhub-registry](https://github.com/mazillka/deckyhub-registry), or use the [registry editor](https://deckyhub.com/contribute/editor.html). The entry needs your repository (`owner/name`), the plugin's name as `plugin.json` reports it, a category and the asset filter. The registry's checks confirm the repository, exactly one matching ZIP per channel, and the name.
 - **Decky store:** if you distribute there only, set `"store": true` on your entry. DeckyHub still lists it, shows the Decky install steps and offers no GitHub download.
+- **Icon (optional):** to show a logo instead of your plugin's initials, open a pull request against `develop` in [deckyhub-registry](https://github.com/mazillka/deckyhub-registry) with a square PNG you have permission to share (up to 256 × 256 pixels and 64 KiB) at `registry/icons/<owner>/<repo>.png` (lowercase), add `"owner/repo"` to `registry/icons.json` in alphabetical order, and name the source of the artwork. DeckyHub loads icons only from its registry, never from authors' sites.
 
 ## 7. After you ship
 
