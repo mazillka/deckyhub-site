@@ -69,6 +69,14 @@ for path in pages:
         problems.append(f"{rel}: no canonical link")
     if not not_found and ('class="skip"' not in text or '<main id="main"' not in text):
         problems.append(f'{rel}: no skip-to-content link or <main id="main">')
+    policy = re.search(r'Content-Security-Policy" content="[^"]*?img-src ([^;"]+)', text)
+    for host in set(re.findall(r'<img\b[^>]*?\bsrc="https://([^/"]+)', text)):
+        allowed = policy.group(1).split() if policy else []
+        if policy and not any(
+            source == f"https://{host}" or (source.startswith("https://*.") and host.endswith(source[9:]))
+            for source in allowed
+        ):
+            problems.append(f"{rel}: the page's own CSP blocks pictures from {host}")
     for img in re.findall(r"<img[^>]*>", text):
         if "alt=" not in img:
             problems.append(f"{rel}: image without alt: {img[:60]}")
