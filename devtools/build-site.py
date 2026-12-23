@@ -114,6 +114,21 @@ def fetch_releases() -> list[dict]:
         return []
 
 
+# Addresses that published release notes link to and that have moved since; the notes themselves stay as published.
+MOVED_LINKS = (
+    (rf'href="{SITE}known-issues\.html"', f'href="{SITE}plugins/known-issues.html"'),
+    # The registry's old GitHub Pages catalog and editor.
+    (r'href="https://[\w-]+\.github\.io/deckyhub-registry/"', f'href="{SITE}plugins/"'),
+    (r'href="https://[\w-]+\.github\.io/deckyhub-registry/editor\.html"', f'href="{SITE}contribute/editor.html"'),
+)
+
+
+def current_links(html: str) -> str:
+    for old, new in MOVED_LINKS:
+        html = re.sub(old, new, html)
+    return html
+
+
 def release_articles(releases: list[dict]) -> str:
     """Stable releases only (a pre-release's notes are for testers), newest first; one with no notes of its own is left out."""
     if not releases:
@@ -121,7 +136,7 @@ def release_articles(releases: list[dict]) -> str:
     return "\n".join(
         f'<article class="release" id="{escape(release["tag_name"])}"><h2><a href="{escape(release["html_url"])}">{escape(release.get("name") or release["tag_name"])}</a>'
         + f'<time datetime="{escape(release.get("published_at") or "")}">{nice_date(release.get("published_at"))}</time></h2>'
-        + notes
+        + current_links(notes)
         + "</article>"
         for release in releases
         if not release.get("prerelease") and (notes := notes_html(release.get("body")))
@@ -472,7 +487,7 @@ for path in (
     page_file.write_text(text, encoding="utf-8")
 
 # GitHub Pages can't send security headers, so every page carries them as meta tags. Styles are inline;
-# Outside requests are shields.io badges, the plugins' README pictures (GitHub, which redirects attachments to githubusercontent.com), the registry editor, and pinned Remote Install connections.
+# Outside requests are shields.io badges, the plugins' README pictures (their hosts are added page by page below), the registry editor, and pinned Remote Install connections.
 # Scripts: the site's own files, and each page's own inline scripts by their hash (SCRIPTS below). Not
 # 'unsafe-inline': the site holds the tokens of paired devices, so text that slipped into a page unescaped
 # must not be able to run. Inline event handlers (onclick="...") don't run either; use addEventListener.
@@ -498,6 +513,9 @@ for html_file in out.rglob("*.html"):
         }
     )
     policy = policy.replace("SCRIPTS", "".join(" " + source for source in hashes))
+    # A README's pictures can be on any host, so each plugin page allows the hosts of its own pictures, and no others.
+    hosts = sorted(set(re.findall(r'<img src="(https://[A-Za-z0-9.-]+)/[^>]*referrerpolicy="no-referrer"', text)))
+    policy = policy.replace("img-src 'self'", " ".join(["img-src 'self'", *hosts]))
     # Lets search results show a page's picture full size, not as a thumbnail. A noindex page says its own robots.
     preview_size = "" if 'name="robots"' in text else '\n<meta name="robots" content="max-image-preview:large">'
     text = text.replace(

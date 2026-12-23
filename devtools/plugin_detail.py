@@ -70,9 +70,12 @@ def install_steps(app: dict, name: str) -> str:
     return "\n".join(f"<li><span>{step}</span></li>" for step in steps)
 
 
-SHOT_VIEWER = """(function(){var d=document.getElementById("shot-view"),l=[].slice.call(document.querySelectorAll(".shots a")),i=0;if(!d||!d.showModal)return;
+SHOT_VIEWER = """(function(){var d=document.getElementById("shot-view"),l=[].slice.call(document.querySelectorAll(".shots a")),i=0;if(!d)return;
+function drop(a){var n=l.indexOf(a),box=a.parentNode;if(n<0)return;l.splice(n,1);a.remove();if(!l.length){box.nextElementSibling.textContent="The pictures its README links to couldn't be loaded.";box.remove()}}
+l.slice().forEach(function(a){var m=a.firstChild;m.addEventListener("error",function(){drop(a)});if(m.complete&&!m.naturalWidth)drop(a)});
+if(!d.showModal)return;
 function show(n){i=(n+l.length)%l.length;d.querySelector("img").src=l[i].href}
-l.forEach(function(a,n){a.addEventListener("click",function(e){e.preventDefault();show(n);d.showModal()})});
+l.forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();show(l.indexOf(a));d.showModal()})});
 d.querySelector(".prev").onclick=function(){show(i-1)};d.querySelector(".next").onclick=function(){show(i+1)};d.querySelector(".close").onclick=function(){d.close()};
 d.addEventListener("click",function(e){if(e.target===d)d.close()});
 d.addEventListener("keydown",function(e){if(e.key==="ArrowLeft")show(i-1);else if(e.key==="ArrowRight")show(i+1)})})();"""
