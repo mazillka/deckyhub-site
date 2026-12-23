@@ -20,7 +20,7 @@ Any device with Decky Loader 3.x, and an internet connection that can reach GitH
 
 ### How do I install DeckyHub?
 
-The easiest way is the Desktop Mode installer: download Install-DeckyHub.desktop from the latest release, double-click it, choose Execute and enter your device's admin password. It installs Decky Loader first if it's missing. Already in Gaming Mode with Decky Loader? Turn on Developer mode in Decky's settings and use Install Plugin from URL. The [install guide](https://deckyhub.com/#install) has every step.
+The easiest way is the Desktop Mode installer: download Install-DeckyHub.desktop from the latest release, double-click it, choose Execute and enter your device's admin password. It installs Decky Loader first if it's missing, and lets you choose the official one or David Beall's Rust fork. Already in Gaming Mode with Decky Loader? Turn on Developer mode in Decky's settings and use Install Plugin from URL. The [install guide](https://deckyhub.com/#install) has every step.
 
 ### Does DeckyHub install anything on its own?
 
