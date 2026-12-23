@@ -90,6 +90,11 @@ class PluginPageTests(unittest.TestCase):
         alone = plugin_pages.plugin_page(shell, APP, {}, {}, {}, [APP], same_author=[APP])
         self.assertNotIn("More from", alone)
 
+    def test_the_readme_badge_links_to_the_plugins_own_page(self):
+        shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
+        html = plugin_pages.plugin_page(shell, APP, {}, {}, {}, [APP])
+        self.assertIn("](https://deckyhub.com/plugins/decky-multiframegen.html)</code>", html)
+
     def test_the_latest_release_notes_are_plain_escaped_text_with_a_link_to_github(self):
         shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
         release = {

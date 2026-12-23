@@ -178,6 +178,17 @@ def audit_facts(
     return badges, stats, scans, reports, vt_reports
 
 
+def author_badge(app: dict) -> str:
+    """The README badge an author can copy. It only says the plugin is listed, not that it was checked."""
+    image = "https://img.shields.io/badge/Listed_on-DeckyHub-1d75cc"
+    markdown = f"[![Listed on DeckyHub]({image})]({SITE}plugins/{app['id']}.html)"
+    return f"""<details class="more"><summary>For the author: README badge</summary>
+<p>Add this to your plugin's README to link to this page:</p>
+<p><img src="{image}" alt="Listed on DeckyHub" width="126" height="20" loading="lazy"></p>
+<pre style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:all"><code>{escape(markdown)}</code></pre>
+</details>"""
+
+
 def plugin_page(
     shell: dict[str, str],
     app: dict,
@@ -281,6 +292,7 @@ def plugin_page(
 <p class="note">Check that the owner and repository, <strong>{escape(repo)}</strong>, are the ones you expect: a plugin's name alone may not identify the right project. {"You can also download" if store_only(app) else "Prefer your phone or computer? Use <em>Send to device</em> above, or download"} the ZIP from its <a href="{escape(repo_url)}/releases">releases</a> and install it from Decky's developer settings.</p>
 {"" if store_only(app) else remote_install_picker(app["id"], badges)}
 {scan_details}
+{author_badge(app)}
 {f'<h2>More from {escape(owner)}</h2><ul class="list">' + "".join(f'<li><a href="/plugins/{escape(other["id"])}.html">{escape(other["name"])}<small>{escape(other.get("description") or "")}</small></a></li>' for other in mine) + "</ul>" if mine else ""}
 {f'<h2>More {escape(category)} plugins</h2><ul class="list">' + "".join(f'<li><a href="/plugins/{escape(other["id"])}.html">{escape(other["name"])}<small>{escape(other.get("description") or "")}</small></a></li>' for other in related) + f'</ul><p><a href="{category_url(category)}">See all {len(others)} {escape(category)} plugins</a></p>' if related else ""}"""
     data = {
