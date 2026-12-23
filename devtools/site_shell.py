@@ -120,6 +120,20 @@ FOOTER_UK = (
 )
 
 
+# The rules the hand-written pages share; each page's own style follows and may override them.
+BASE_STYLE = """\
+:root{color-scheme:dark;--bg:#10151f;--panel:#182131;--line:#2e405a;--text:#eef4ff;--muted:#b6c3d4;--dim:#8a9bb2;--accent:#1d75cc;--accent2:#4b9cf0;--warn:#e8b54a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--accent2)}
+.wrap{max-width:860px;margin:auto;padding:0 20px}
+header{padding:56px 0 24px}
+h1{font-size:clamp(2rem,5vw,2.8rem);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0}
+code{background:#0f1724;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:.88em;overflow-wrap:anywhere}
+footer{padding:36px 0;border-top:1px solid var(--line);color:var(--dim);font-size:.88rem;margin-top:36px}"""
+
+
 def nav(current: str | None = None, lang: str = "en", switch: tuple[str, str, str] | None = None) -> str:
     """switch: (label, address, hreflang) of the same page in the other language, last in the menu."""
     uk = lang == "uk"
@@ -136,6 +150,7 @@ def nav(current: str | None = None, lang: str = "en", switch: tuple[str, str, st
 def apply(page: str, lang: str = "en", switch: tuple[str, str, str] | None = None) -> str:
     """The page with its shell placeholders filled in (in Ukrainian for lang="uk")."""
     page = re.sub(r"<!-- site-nav(?::\s*([\w-]+))? -->", lambda match: nav(match.group(1), lang, switch), page)
+    page = page.replace("/* site-base-style */", BASE_STYLE)
     return page.replace("<!-- site-footer -->", FOOTER_UK if lang == "uk" else FOOTER).replace(
         "/* site-nav-style */", NAV_STYLE + chr(10) + MOTION_STYLE + chr(10) + DECK_STYLE
     )
