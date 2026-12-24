@@ -20,7 +20,11 @@ function loadInfo() {
     .then((info) =>
       info && typeof info === "object" && info.plugins && typeof info.plugins === "object" ? info : null,
     )
-    .catch(() => null);
+    .catch(() => null)
+    .then((info) => {
+      if (!info) infoRequest = undefined; // Asked again with the next list.
+      return info;
+    });
   return infoRequest;
 }
 function badge(document, text, kind, title) {
@@ -385,6 +389,8 @@ export function createPluginList(root, { loadPage, request, onPlugins = (_plugin
   // Request update is offered only for a plugin the device says has an update (docs/remote-updates.js);
   // until the device has said so, none is.
   const updateRows = [];
+  // The site's facts about the plugins couldn't be loaded: said, or one with warnings would look like one without any.
+  let infoMissing = false;
   let waiting = null; // lowercase names of the plugins with an update, or null when not known
   const buildRow = createRowBuilder({ document, request, actionButtons, updateRows });
   const showUpdates = () =>
@@ -447,14 +453,18 @@ export function createPluginList(root, { loadPage, request, onPlugins = (_plugin
     }
     if (filter) {
       filter.hidden = list.children.length < 6;
-      status.textContent = translate(filterStatus(words, shown));
+      const missing = infoMissing && list.children.length;
+      status.textContent =
+        translate(filterStatus(words, shown)) +
+        (missing ? ` ${translate("DeckyHub's warnings and scan results couldn't be loaded.")}` : "");
     }
   };
   filter?.addEventListener("input", applyFilter);
   const decorate = async (rows, current) => {
     const info = await loadInfo();
-    if (!info || current !== generation) return;
-    for (const { row, plugin } of rows) {
+    if (current !== generation) return;
+    infoMissing = !info;
+    for (const { row, plugin } of info ? rows : []) {
       const record = typeof plugin.repo === "string" ? info.plugins[plugin.repo.toLowerCase()] : null;
       if (!record || !row.isConnected) continue;
       const note = document.createElement("div");

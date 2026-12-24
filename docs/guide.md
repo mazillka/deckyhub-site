@@ -155,7 +155,7 @@ Install, update or uninstall plugins on your device from a computer or phone on 
 You do this once per browser.
 
 1. On your device, open DeckyHub's Quick Access tab and turn on **Remote access** under **Remote control**. A QR code appears.
-2. Scan the QR code with your phone, or choose **Copy pairing link** and open the link on your computer. It opens the [Paired devices](https://deckyhub.com/develop/paired-devices/) page. Allow local network access if the browser asks.
+2. Scan the QR code with your phone, or choose **Copy pairing link** and open the link on your computer. It opens the [Paired devices](https://deckyhub.com/paired-devices/) page. Allow local network access if the browser asks.
 3. Back on your device, **Approve** the browser under **Pairing requests**.
 
 | Step 1: Remote access on, with the QR code | Step 3: approve the browser |
@@ -165,7 +165,7 @@ The pairing is kept after a restart, a reload or turning Remote access off. A br
 
 ### Send a plugin to your device
 
-1. In the paired browser, open a plugin's page on [deckyhub.com](https://deckyhub.com/develop/plugins/).
+1. In the paired browser, open a plugin's page on [deckyhub.com](https://deckyhub.com/plugins/).
 2. Under **Send to device**, pick your device and press **Send**. Only devices the browser can reach right now are listed, so keep **Remote access** on.
 3. On your device, the request appears at the top of the Remote Install section. Press **Approve**, then confirm Decky Loader's own install prompt.
 
@@ -176,7 +176,7 @@ A request that isn't approved within two minutes expires. Send it again if that 
 
 ### Manage installed plugins
 
-1. Open [Paired devices](https://deckyhub.com/develop/paired-devices/) in the paired browser and pick your device. Its installed plugins are listed.
+1. Open [Paired devices](https://deckyhub.com/paired-devices/) in the paired browser and pick your device. Its installed plugins are listed.
 2. Press **Update** or **Uninstall** next to a plugin, or **Browse plugins to install** to add one.
 3. Approve the request on your device, as above.
 

@@ -5,7 +5,7 @@ from html import escape
 
 from catalog_pages import by_downloads
 from page_shell import SITE, PageSpec, json_ld, page
-from plugin_data import WARNINGS
+from plugin_data import WARNINGS, store_only
 from scan_format import SCAN_LABELS, scan_state, source_mismatch
 
 
@@ -39,6 +39,9 @@ def issues_page(shell: dict[str, str], apps: list[dict], data: dict) -> str:
     groups: dict[str, list[str]] = {}
     listed: set[str] = set()
     for app in by_downloads(apps, data):
+        # DeckyHub offers none of its GitHub releases, and its own page shows no findings for them.
+        if store_only(app):
+            continue
         key = app["repo"].casefold()
         stats, scans = data["stats"].get(key) or {}, data["scans"].get(key) or {}
 

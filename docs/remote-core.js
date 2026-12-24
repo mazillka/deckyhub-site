@@ -45,6 +45,15 @@ export function browserIdFor(pin, storage = globalThis.localStorage, random = ()
   return ids[pin];
 }
 
+// The device replaced its certificate: the id this browser gave it goes along to the new one, so pairing again still
+// replaces the old entry.
+export function moveBrowserId(from, to, storage = globalThis.localStorage) {
+  try {
+    const { [from]: id, ...ids } = JSON.parse(storage.getItem(BROWSER_IDS_KEY)) || {};
+    if (id && from !== to) storage.setItem(BROWSER_IDS_KEY, JSON.stringify({ ...ids, [to]: id }));
+  } catch { /* pairing still works; it just cannot replace an older entry */ }
+}
+
 export function pairingDetails(fragment) {
   const params = new URLSearchParams(fragment.replace(/^#/, ''));
   const address = params.get('device');
@@ -65,11 +74,13 @@ export function pairingDetails(fragment) {
   }
 }
 
+// DeckyHub releases before this one, and the preview site, make links under /develop/.
+const PAIRING_PAGE = /^(?:\/develop)?\/(?:plugins\/|paired-devices\.html|paired-devices\/|remote-install\/)$/;
+
 export function detailsFromPairingLink(value) {
   try {
     const url = new URL(value.trim());
-    if (url.origin !== 'https://deckyhub.com' ||
-        !['/develop/plugins/', '/develop/paired-devices.html', '/develop/paired-devices/', '/develop/remote-install/'].includes(url.pathname) || url.username || url.password) return null;
+    if (url.origin !== 'https://deckyhub.com' || !PAIRING_PAGE.test(url.pathname) || url.username || url.password) return null;
     return pairingDetails(url.hash);
   } catch {
     return null;

@@ -9,7 +9,7 @@ from issues_page import prerelease_only
 from page_shell import SITE, PageSpec, json_ld, page
 from page_text import author_url, compact, fit, nice_date, owner_of, plain_notes
 from plugin_badges import NOT_REVIEWED, badges_of, safety_chips
-from plugin_data import store_activity, store_only, total_downloads, valid_count
+from plugin_data import shown_stats, store_activity, store_only, total_downloads, valid_count
 from remote_panel import remote_install_picker
 from scan_format import code_facts, security_scans
 
@@ -136,26 +136,10 @@ def audit_facts(
     """What the page's labels say about a plugin: (badge list items, stats, scans, reports, vt_reports), the last four
     with what a Decky store-only plugin must not show taken out. Shared by the plugin page and the author page."""
     description = app.get("description") or ""
-    # A plugin only in the Decky store has no release worth judging in its repository (what is left there is an old
-    # build): its scans, audit warnings and root flag would describe something nobody installs, so none are shown.
+    # Its scans describe a build DeckyHub doesn't offer (see shown_stats).
     if store_only(app):
         scans, reports, vt_reports = {}, {}, {}
-        stats = {
-            key: value
-            for key, value in stats.items()
-            if key
-            not in (
-                "root",
-                "fork",
-                "warnings",
-                "prereleaseWarnings",
-                "ai",
-                "rust",
-                "created",
-                "selfUpdate",
-                "selfUpdateSigns",
-            )
-        }
+        stats = shown_stats(app, stats)
     badges = badges_of(stats, scans, warnings, reports, vt_reports)
     if not store_only(app) and prerelease_only(releases or []):
         badges.insert(
