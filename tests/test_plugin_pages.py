@@ -636,6 +636,25 @@ class PluginPageTests(unittest.TestCase):
         flags = plugin_pages.flags_of(stats, {}, store_only=True)
         self.assertEqual(flags, '<span class="flag-store">In Decky store</span>')
 
+    def test_a_store_only_plugin_is_no_known_issue_and_the_paired_devices_page_gets_no_facts_of_its_github_build(self):
+        scan = {"clamav": {"result": "infected", "found": ["X"]}, "yara": {"result": "clean"}, "sha256": SHA}
+        key = APP["repo"].casefold()
+        data = {
+            "stats": {key: {"root": True, "warnings": ["blocked"], "stars": 5}},
+            "scans": {key: {"stable": {**scan, "tag": "v1", "file": "a.zip"}}},
+            "reports": {},
+            "warnings": {},
+        }
+        shell = plugin_pages.shell_of((ROOT / "docs" / "releases.html").read_text(encoding="utf-8"))
+        link = f"/plugins/{APP['id']}.html"
+        self.assertIn(link, plugin_pages.issues_page(shell, [APP], data))
+        store_only = {**APP, "store": True}
+        self.assertNotIn(link, plugin_pages.issues_page(shell, [store_only], data))
+        self.assertEqual(
+            plugin_pages.plugin_info([store_only], data)["plugins"][key],
+            {"id": APP["id"], "name": APP["name"], "stars": 5},
+        )
+
     def test_two_clean_scans_out_of_four_are_not_fully_scanned_and_a_flag_is_still_a_threat(self):
         clean = {"clamav": {"result": "clean"}, "yara": {"result": "clean"}}
         # ClamAV and YARA only: VirusTotal and MetaDefender haven't reported, so it isn't "Nothing flagged".

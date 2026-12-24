@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { describe } from "../docs/remote-plugins.js";
+import { createPluginList, describe } from "../docs/remote-plugins.js";
+import { fakePage, until } from "./helpers/fakePage.js";
 
 // A tiny stand-in for the DOM: enough for describe() to build what the Paired devices list shows.
 const document = {
@@ -85,4 +86,23 @@ test("blocked and not-in-source are red, other warnings are not", () => {
 
 test("a bad id gets no link", () => {
   assert.deepEqual(describe(document, { id: "../evil" }, {}), []);
+});
+
+test("the list says when DeckyHub's facts couldn't be loaded, and asks for them again with the next list", async (t) => {
+  let answers = false;
+  const { root, querySelector } = fakePage(t, {
+    fetch: async () => ({ ok: answers, json: async () => ({ plugins: {} }) }),
+  });
+  const plugin = { name: "One", version: "1.0", pluginName: null };
+  const list = createPluginList(root, {
+    loadPage: async () => ({ plugins: [plugin], nextOffset: null }),
+    request() {},
+  });
+  const status = querySelector("#remote-plugins-status");
+  list.setEnabled(true);
+  await list.load();
+  await until(() => /warnings and scan results couldn't be loaded/.test(status.textContent));
+  answers = true;
+  await list.load();
+  await until(() => status.textContent === "1 installed plugin");
 });

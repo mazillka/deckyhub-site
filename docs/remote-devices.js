@@ -1,4 +1,4 @@
-import { PAIRED_DEVICES_KEY, SELECTED_DEVICE_KEY, TERMINAL, deviceUrl, isPin, pinnedHashes, probeDevice } from './remote-core.js';
+import { PAIRED_DEVICES_KEY, SELECTED_DEVICE_KEY, TERMINAL, deviceUrl, isPin, moveBrowserId, pinnedHashes, probeDevice } from './remote-core.js';
 import { translate } from './remote-i18n.js';
 import { setupPack } from './remote-plugins.js';
 
@@ -74,6 +74,7 @@ export function setupDevices(ctx) {
     if (!device || !isPin(result.fingerprint)) return;
     const next = isPin(result.nextFingerprint) ? result.nextFingerprint : undefined;
     if (device.fingerprint === result.fingerprint && device.nextFingerprint === next) return;
+    moveBrowserId(device.fingerprint, result.fingerprint);
     device.fingerprint = result.fingerprint;
     device.nextFingerprint = next;
     s.endpoint = { ...s.endpoint, hashes: pinnedHashes(device) };

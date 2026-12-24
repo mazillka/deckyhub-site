@@ -59,16 +59,16 @@ Each plugin's Manage window has a channel: Stable offers only stable releases, P
 You need DeckyHub on your device, a second device on the same network, and Chrome, Edge or another Chromium browser on it. 1. Pair a browser (once)
 
 1. On your device, open DeckyHub's Quick Access tab and turn on **Remote access** under **Remote control**. A QR code appears.
-2. Scan the QR code with your phone, or choose **Copy pairing link** and open the link on your computer. It opens the [Paired devices](https://deckyhub.com/develop/paired-devices/) page. Allow local network access if the browser asks.
+2. Scan the QR code with your phone, or choose **Copy pairing link** and open the link on your computer. It opens the [Paired devices](https://deckyhub.com/paired-devices/) page. Allow local network access if the browser asks.
 3. Back on your device, **Approve** the browser under **Pairing requests**.
  ![DeckyHub's Quick Access tab with Remote access on, a six-digit code and a QR code](https://deckyhub.com/img/remote-pair-mode.webp)Step 1: Remote access on, with the QR code ![A pairing request in DeckyHub's Quick Access tab with Approve and Reject buttons](https://deckyhub.com/img/remote-pairing-request.webp)Step 3: approve the browser 2. Send a plugin to your device
 
-1. In the paired browser, open a plugin's page on [deckyhub.com](https://deckyhub.com/develop/plugins/).
+1. In the paired browser, open a plugin's page on [deckyhub.com](https://deckyhub.com/plugins/).
 2. Under **Send to device**, pick your device and press **Send**. Only devices the browser can reach right now are listed, so keep **Remote access** on.
 3. On your device, the request appears at the top of the Remote Install section. Press **Approve**, then confirm Decky Loader's own install prompt.
  ![A plugin's page on deckyhub.com with a device picker and a Send button](https://deckyhub.com/img/remote-send-to-device.webp)Step 2: pick your device and press Send ![An install request in DeckyHub's Quick Access tab with Approve and Reject buttons](https://deckyhub.com/img/remote-request.webp)Step 3: approve the request 3. Manage installed plugins
 
-1. Open [Paired devices](https://deckyhub.com/develop/paired-devices/) in the paired browser and pick your device. Its installed plugins are listed.
+1. Open [Paired devices](https://deckyhub.com/paired-devices/) in the paired browser and pick your device. Its installed plugins are listed.
 2. Press **Update** or **Uninstall** next to a plugin, or **Browse plugins to install** to add one.
 3. Approve the request on your device, as above.
  ![The Paired devices page listing a device's installed plugins](https://deckyhub.com/img/remote-paired-devices.webp)Your device and its installed plugins

@@ -129,6 +129,8 @@ const UK = new Map(
       "Оновлення цього плагіна надходять зі сторінки плагіна або з вашого пристрою.",
     "Manage DeckyHub on your device.": "Керуйте DeckyHub на вашому пристрої.",
     "No installed plugins found.": "Встановлених плагінів не знайдено.",
+    "DeckyHub's warnings and scan results couldn't be loaded.":
+      "Не вдалося завантажити попередження й результати сканування DeckyHub.",
     "Loading installed plugins…": "Завантаження встановлених плагінів…",
     "Invalid plugin list from the device.": "Пристрій надіслав недійсний список плагінів.",
     "Too many plugins to display.": "Забагато плагінів для показу.",

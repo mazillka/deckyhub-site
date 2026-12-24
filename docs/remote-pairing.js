@@ -1,4 +1,4 @@
-import { PAIRING_DETAILS_KEY, browserIdFor, detailsFromPairingLink, deviceUrl, exchange, fingerprintBytes, isPin, pinnedHashes, probeDevice, sleep, toBase64Url } from './remote-core.js';
+import { PAIRING_DETAILS_KEY, browserIdFor, detailsFromPairingLink, deviceUrl, exchange, fingerprintBytes, isPin, moveBrowserId, pinnedHashes, probeDevice, sleep, toBase64Url } from './remote-core.js';
 import { MAX_DEVICES } from './remote-devices.js';
 
 // Pairing this browser with a device: the form, a pasted or opened link, the camera, and the approval on the device.
@@ -8,6 +8,9 @@ const hex = bytes => Array.from(bytes, byte => byte.toString(16).padStart(2, '0'
 const forgetPairingDetails = () => {
   try { sessionStorage.removeItem(PAIRING_DETAILS_KEY); } catch { /* nothing kept */ }
 };
+
+// A device this browser knows, also by the certificate it announced as its next one.
+const hasPin = (device, pin) => device.fingerprint === pin || device.nextFingerprint === pin;
 
 export function setupPairing(ctx) {
   const { byId, s, buttons, picker, form } = ctx;
@@ -50,9 +53,9 @@ export function setupPairing(ctx) {
     const deviceName = byId('device-name').value.trim().slice(0, 64) || address;
     const nextFingerprint = isPin(approval.nextFingerprint) ? approval.nextFingerprint : undefined;
     const paired = { name: deviceName, address, fingerprint: pin, nextFingerprint, token: s.token, lastUsed: Date.now() };
-    const setup = s.devices.find(device => device.fingerprint === pin)?.setup;
+    const setup = s.devices.find(device => hasPin(device, pin))?.setup;
     if (setup) paired.setup = setup;
-    s.devices = [...s.devices.filter(device => device.fingerprint !== pin), paired];
+    s.devices = [...s.devices.filter(device => !hasPin(device, pin)), paired];
     s.endpoint = { url, hashes: pinnedHashes(paired) };
     ctx.saveDevices();
     ctx.rememberDevice(ctx.activeDevice());
@@ -85,7 +88,7 @@ export function setupPairing(ctx) {
   const pair = async (link, outcome) => {
     const pairingToken = (link || usePairingLink())?.pairingToken;
     const { url, fingerprint, pin } = targetOf(link);
-    const previous = s.devices.find(device => device.fingerprint === pin);
+    const previous = s.devices.find(device => hasPin(device, pin));
     if (previous?.pending) throw new Error('Select the existing pairing to check its pending request first.');
     // A pairing link opened in a browser that is already paired with this device: if the device still knows this
     // browser there is nothing to pair (Add device is the way to pair again on purpose).
@@ -97,6 +100,7 @@ export function setupPairing(ctx) {
     }
     if (!previous && s.devices.length >= MAX_DEVICES) throw new Error('This tab can pair with up to 16 devices.');
     const { credential, name } = credentialFor(pairingToken);
+    if (previous) moveBrowserId(previous.fingerprint, pin);
     s.endpoint = { url, hashes: [{ algorithm: 'sha-256', value: fingerprint }] };
     ctx.say('Connecting to your device. Allow local network access if your browser asks.');
     const pairingSecret = toBase64Url(crypto.getRandomValues(new Uint8Array(32)));

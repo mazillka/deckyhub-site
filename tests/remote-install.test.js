@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { fakePage, until } from './helpers/fakePage.js';
+import { moveBrowserId } from '../docs/remote-core.js';
 import { browserIdFor, connectionDiagnostics, defaultBrowserName, detailsFromPairingLink, deviceUrl, exchange, fingerprintBytes, init, pairingDetails } from '../docs/remote-install.js';
 
 test('pairing links accept only a private device address and a complete fingerprint', () => {
@@ -48,6 +49,10 @@ test('a browser keeps one random id per device, different between devices, and w
   assert.match(first, /^[A-Za-z0-9_-]{43}$/);
   assert.equal(browserIdFor('aa'.repeat(32), storage, random), first, 'the same device gets the same id again');
   assert.notEqual(browserIdFor('bb'.repeat(32), storage, random), first, 'another device gets another id');
+  // The device's new certificate keeps the id, and moving it twice changes nothing.
+  moveBrowserId('aa'.repeat(32), 'cc'.repeat(32), storage);
+  moveBrowserId('aa'.repeat(32), 'cc'.repeat(32), storage);
+  assert.equal(browserIdFor('cc'.repeat(32), storage, random), first);
   const broken = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
   assert.match(browserIdFor('aa'.repeat(32), broken, random), /^[A-Za-z0-9_-]{43}$/);
 });
@@ -56,7 +61,11 @@ test('pasted DeckyHub links fill device details without navigating away from the
   const address = '192.168.1.20:8765', fingerprint = 'ab'.repeat(32);
   const path = `/develop/plugins/#${new URLSearchParams({ device: address, fingerprint })}`;
   assert.deepEqual(detailsFromPairingLink(`https://deckyhub.com${path}`), { address, fingerprint });
-  assert.deepEqual(detailsFromPairingLink(`https://deckyhub.com${path.replace('/plugins/', '/paired-devices.html')}`), { address, fingerprint });
+  // Released DeckyHub versions make links under /develop/; newer ones link to the live site.
+  for (const page of ['plugins/', 'paired-devices.html', 'paired-devices/', 'remote-install/'])
+    for (const root of ['/', '/develop/'])
+      assert.deepEqual(detailsFromPairingLink(`https://deckyhub.com${path.replace('/develop/plugins/', root + page)}`), { address, fingerprint }, root + page);
+  assert.equal(detailsFromPairingLink(`https://deckyhub.com${path.replace('/plugins/', '/plugins/x.html')}`), null);
   assert.equal(detailsFromPairingLink(`https://example.com${path}`), null);
   const pairingToken = 'a'.repeat(43);
   const newLink = `https://deckyhub.com${path.replace('/plugins/', '/remote-install/')}&pair=${pairingToken}`;
@@ -212,9 +221,9 @@ test('the link for another browser can be shared only where the browser has a sh
   const shared = [];
   const withSheet = await run(async data => { shared.push(data); });
   assert.equal(withSheet('#remote-share-send').hidden, false);
-  withSheet('#remote-share-link').value = 'https://deckyhub.com/develop/paired-devices/#pair=x';
+  withSheet('#remote-share-link').value = 'https://deckyhub.com/paired-devices/#pair=x';
   await withSheet('#remote-share-send').handlers.click();
-  assert.deepEqual(shared, [{ title: 'DeckyHub', url: 'https://deckyhub.com/develop/paired-devices/#pair=x' }]);
+  assert.deepEqual(shared, [{ title: 'DeckyHub', url: 'https://deckyhub.com/paired-devices/#pair=x' }]);
   assert.equal((await run(undefined))('#remote-share-send').hidden, true, 'a desktop browser without a share sheet keeps only Copy link');
 });
 
@@ -266,6 +275,46 @@ test('the bundled QR reader decodes the pairing QR code the device draws', () =>
           for (let x = 0; x < cell; x++) pixels.fill(0, (((row + margin) * cell + y) * size + (column + margin) * cell + x) * 4, (((row + margin) * cell + y) * size + (column + margin) * cell + x) * 4 + 3);
   assert.equal(jsQR(pixels, size, size)?.data, link);
   assert.deepEqual(detailsFromPairingLink(link), { address: '192.168.1.20:8765', fingerprint: 'ab'.repeat(32), pairingToken: 'p'.repeat(43) });
+});
+
+test('a device that moved to its announced certificate is paired again in place, with the id it already knows', async (t) => {
+  const [oldPin, newPin] = ['aa'.repeat(32), 'bb'.repeat(32)];
+  const id = 'i'.repeat(43);
+  const store = new Map(Object.entries({
+    'deckyhub.remoteInstall.browserIds': JSON.stringify({ [oldPin]: id }),
+    'deckyhub.remoteInstall.pairedDevices': JSON.stringify([{ name: 'Deck', address: '192.168.1.20:8765', fingerprint: oldPin, nextFingerprint: newPin, token: 'o'.repeat(43), setup: { savedAt: 1, pack: {} } }]),
+  }));
+  const sent = [];
+  const { querySelector, root } = fakePage(t, {
+    localStorage: { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: key => store.delete(key) },
+    WebTransport: class {
+      ready = Promise.resolve();
+      closed = new Promise(() => {});
+      async createBidirectionalStream() {
+        let request;
+        return {
+          writable: new WritableStream({ write(chunk) { request = JSON.parse(new TextDecoder().decode(chunk)); sent.push(request); } }),
+          readable: new ReadableStream({ async pull(controller) {
+            await until(() => request);
+            const answer = { pair: { ok: true, pairingId: 'p' }, pair_status: { ok: true, status: 'approved', token: 'n'.repeat(43) } }[request.op] || { ok: false };
+            controller.enqueue(new TextEncoder().encode(JSON.stringify(answer)));
+            controller.close();
+          } }),
+        };
+      }
+      close() {}
+    },
+  });
+  querySelector('#remote-name').value = 'Chrome';
+  init(root);
+  querySelector('#remote-pairing-link').value = `https://deckyhub.com/paired-devices/#${new URLSearchParams({ device: '192.168.1.20:8765', fingerprint: newPin, pair: 'p'.repeat(43) })}`;
+  querySelector('#remote-pairing-link').handlers.change();
+  const saved = () => JSON.parse(store.get('deckyhub.remoteInstall.pairedDevices'));
+  await until(() => saved().at(-1).token.startsWith('n'));
+  assert.equal(sent.find(request => request.op === 'pair').browserId, id);
+  assert.equal(saved().length, 1, 'no second card for the same device');
+  assert.equal(saved()[0].fingerprint, newPin);
+  assert.ok(saved()[0].setup, 'the kept plugin list stays');
 });
 
 test('sends one JSON request and accepts a successful response', async () => {
