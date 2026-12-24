@@ -65,6 +65,16 @@ def fetch_json(url: str, key: str) -> dict:
         return {}
 
 
+def required_json(url: str, key: str) -> dict:
+    """fetch_json() for data the pages can't do without: built without it, a plugin would look as if it had no audit
+    warnings, didn't run as root or had no VirusTotal report yet. The build stops instead, and the site published last
+    stays up."""
+    data = fetch_json(url, key)
+    if not data:
+        raise SystemExit(f"error: no {key} from {url}: the site isn't built without it")
+    return data
+
+
 MAX_SAFE_COUNT = 2**53 - 1
 
 
@@ -75,6 +85,26 @@ def valid_count(value: object) -> bool:
 def store_only(app: dict) -> bool:
     """Nothing is offered from GitHub: the registry's `store` without `githubUpdates`."""
     return app.get("store") is True and app.get("githubUpdates") is not True
+
+
+# What stats.json says about a GitHub release: nothing a store-only plugin's pages may show.
+GITHUB_ONLY_STATS = (
+    "root",
+    "fork",
+    "warnings",
+    "prereleaseWarnings",
+    "ai",
+    "rust",
+    "created",
+    "selfUpdate",
+    "selfUpdateSigns",
+)
+
+
+def shown_stats(app: dict, stats: dict) -> dict:
+    """The stats a page may show. A plugin only in the Decky store has no release worth judging in its repository (what
+    is left there is an old build): its warnings and root flag would describe something nobody installs."""
+    return {key: value for key, value in stats.items() if key not in GITHUB_ONLY_STATS} if store_only(app) else stats
 
 
 def store_activity(stats: dict) -> int | None:
@@ -102,11 +132,11 @@ def total_downloads(stats: dict) -> int | None:
 def load_data() -> dict:
     """What the pages are built from: stats, scans, MetaDefender reports and the audit warnings' labels."""
     return {
-        "stats": fetch_json(STATS_URL, "plugins"),
-        "scans": fetch_json(SCANS_URL, "plugins"),
-        "reports": fetch_json(METADEFENDER_URL, "reports"),
-        "vt": fetch_json(VIRUSTOTAL_URL, "reports"),
-        "releases": fetch_json(RELEASES_URL, "releases"),
+        "stats": required_json(STATS_URL, "plugins"),
+        "scans": required_json(SCANS_URL, "plugins"),
+        "reports": required_json(METADEFENDER_URL, "reports"),
+        "vt": required_json(VIRUSTOTAL_URL, "reports"),
+        "releases": required_json(RELEASES_URL, "releases"),
         "videos": {repo.casefold(): items for repo, items in fetch_json(VIDEOS_URL, "videos").items()},
         "warnings": {**WARNINGS, **warning_texts(fetch_json(WARNINGS_URL, "warnings"))},
     }
@@ -157,7 +187,7 @@ def plugin_info(apps: list[dict], data: dict) -> dict:
     plugins = {}
     for app in apps:
         key = app["repo"].casefold()
-        stat, scan = stats.get(key) or {}, scans.get(key) or {}
+        stat, scan = shown_stats(app, stats.get(key) or {}), {} if store_only(app) else scans.get(key) or {}
         record: dict = {"id": app["id"], "name": app["name"]}
         for field in ("downloads", "stars", "updated", "root", "fork"):
             if stat.get(field) not in (None, False, ""):

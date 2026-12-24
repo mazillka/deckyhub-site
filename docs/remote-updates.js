@@ -40,7 +40,8 @@ export function createUpdates(root, { summary, device, onResult = () => {} }) {
   const app = root.querySelector('#remote-app');
   const installButton = root.querySelector('#remote-app-install');
 
-  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // One worker for every page that loads this file: finished-request notifications (remote-notify.js) look for it there.
+  if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register(new URL('remote-install/sw.js', import.meta.url)).catch(() => {});
   let deferredInstall;
   let last;
   const paint = () => {

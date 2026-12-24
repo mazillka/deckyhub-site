@@ -59,12 +59,40 @@ class RegistryContractTests(unittest.TestCase):
                 self.assertEqual(shown, expected)
 
 
+# What any of the registry's files answers in these tests: something under each key the build needs.
+REGISTRY_DATA = json.dumps({"plugins": {"o/a": {}}, "releases": {"o/a": []}, "reports": {"ab": {}}})
+
+
+class RequiredDataTests(unittest.TestCase):
+    def test_the_site_is_not_built_without_the_data_its_labels_come_from(self):
+        for missing in (
+            plugin_data.STATS_URL,
+            plugin_data.SCANS_URL,
+            plugin_data.RELEASES_URL,
+            plugin_data.VIRUSTOTAL_URL,
+            plugin_data.METADEFENDER_URL,
+        ):
+            for answer in (None, "<html>", "{}"):
+                with (
+                    self.subTest(missing=missing, answer=answer),
+                    mock.patch.object(
+                        plugin_data,
+                        "fetch",
+                        lambda url, missing=missing, answer=answer: answer if url == missing else REGISTRY_DATA,
+                    ),
+                    self.assertRaisesRegex(SystemExit, "isn't built without it"),
+                ):
+                    plugin_data.load_data()
+
+
 class WarningTextsTests(unittest.TestCase):
     def test_a_build_keeps_the_fallback_text_when_the_registrys_is_missing_or_broken(self):
         new = {"label": "New", "hint": "A new one."}
         published = {"warnings": {"blocked": {"label": ""}, "obfuscated": "broken", "new": new}}
         for text, expected_new in ((json.dumps(published), ("New", "A new one.")), (None, None), ("[]", None)):
-            with mock.patch.object(plugin_data, "fetch", lambda url, text=text: text):
+            with mock.patch.object(
+                plugin_data, "fetch", lambda url, text=text: text if url == plugin_data.WARNINGS_URL else REGISTRY_DATA
+            ):
                 warnings = plugin_data.load_data()["warnings"]
             self.assertEqual(warnings["blocked"], plugin_data.WARNINGS["blocked"])
             self.assertEqual(warnings["obfuscated"], plugin_data.WARNINGS["obfuscated"])

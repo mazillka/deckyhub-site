@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { updateLine, validSummary } from '../docs/remote-updates.js';
+import { fakePage } from './helpers/fakePage.js';
+import { createUpdates, updateLine, validSummary } from '../docs/remote-updates.js';
 
 const summary = updates => ({ updates, checkedAt: 1 });
 
@@ -11,6 +12,18 @@ test('only a well-formed summary from the device is accepted', () => {
     summary(Array.from({ length: 51 }, () => ({ name: 'A', version: '1' }))), { updates: [], checkedAt: 'now' }]) {
     assert.equal(validSummary(bad), false);
   }
+});
+
+test('every page registers the worker the finished-request notification looks for', t => {
+  const registered = [];
+  const { root, querySelector } = fakePage(t, {
+    setInterval() {},
+    navigator: { serviceWorker: { register: async url => { registered.push(String(url)); } } },
+  });
+  root.ownerDocument.addEventListener = () => {};
+  querySelector('.remote-inventory').before = () => {};
+  createUpdates(root, { summary: async () => ({}), device: () => undefined });
+  assert.deepEqual(registered, [new URL('../docs/remote-install/sw.js', import.meta.url).href]);
 });
 
 test('the line says what is waiting, in a few words', () => {
