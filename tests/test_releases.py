@@ -8,6 +8,9 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "devtools"))
+from download import download  # noqa: E402
+
 SOURCE = (Path(__file__).resolve().parent.parent / "devtools" / "build-site.py").read_text(encoding="utf-8")
 
 
@@ -16,6 +19,7 @@ class FetchReleasesTest(unittest.TestCase):
         # build-site.py builds the site on import, so only this function is loaded.
         node = next(n for n in ast.parse(SOURCE).body if getattr(n, "name", "") == "fetch_releases")
         names = {
+            "download": download,
             "json": json,
             "os": os,
             "sys": sys,

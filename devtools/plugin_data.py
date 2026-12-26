@@ -6,6 +6,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from download import download
 from scan_format import external_results, scan_kind
 
 REGISTRY_RAW = "https://raw.githubusercontent.com/mazillka/deckyhub-registry/"
@@ -48,10 +49,7 @@ WARNINGS = warning_texts(json.loads(Path(__file__).with_name("warnings.json").re
 
 def fetch(url: str) -> str | None:
     try:
-        with urllib.request.urlopen(
-            urllib.request.Request(url, headers={"User-Agent": "deckyhub-site"}), timeout=60
-        ) as response:
-            return response.read().decode("utf-8")
+        return download(urllib.request.Request(url, headers={"User-Agent": "deckyhub-site"})).decode("utf-8")
     except Exception as error:  # noqa: BLE001 - the pages go out without that data
         print(f"warning: {url}: {error}", file=sys.stderr)
         return None

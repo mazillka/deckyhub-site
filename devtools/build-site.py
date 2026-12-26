@@ -38,6 +38,7 @@ import page_text
 import plugin_pages
 import plugin_readme
 import site_shell
+from download import download
 from page_text import owner_of
 from PIL import Image
 from plugin_pages import nice_date
@@ -104,8 +105,7 @@ def fetch_releases() -> list[dict]:
         # GitHub returns at most 100 releases per page; a short page is the last one.
         while batch is None or len(batch) == 100:
             request = urllib.request.Request(f"{RELEASES_URL}&page={page}", headers=headers)
-            with urllib.request.urlopen(request, timeout=30) as response:
-                batch = json.load(response)
+            batch = json.loads(download(request))
             releases += batch
             page += 1
         return [release for release in releases if not release.get("draft")]
@@ -230,8 +230,8 @@ PREVIEW = sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv e
 
 shutil.copytree(ROOT / "docs", out, dirs_exist_ok=True)
 # The develop preview lists the registry's develop branch, so a registry change shows there before it ships.
-with urllib.request.urlopen(REGISTRY_URL.replace("/main/", "/develop/") if PREVIEW else REGISTRY_URL) as response:
-    apps = page_text.with_shared_titles(json.load(response)["apps"])
+registry = json.loads(download(REGISTRY_URL.replace("/main/", "/develop/") if PREVIEW else REGISTRY_URL))
+apps = page_text.with_shared_titles(registry["apps"])
 data = plugin_pages.load_data()
 coverage = media_coverage.load(ROOT / "docs" / "media-coverage.json")
 index = out / "index.html"
