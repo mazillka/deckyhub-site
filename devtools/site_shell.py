@@ -20,6 +20,7 @@ LINKS = [
     ("help", "Help", SITE + "help.html"),
     ("about", "About", SITE + "about.html"),
     ("contribute", "Contribute", SITE + "contribute/"),
+    ("support", "Support", SITE + "about.html#support"),
 ]
 
 # The same menu in Ukrainian for deckyhub.com/uk/. Plugin pages and release notes stay English.
@@ -32,6 +33,7 @@ LINKS_UK = [
     ("help", "Довідка", SITE + "uk/help.html"),
     ("about", "Про проєкт", SITE + "uk/about.html"),
     ("contribute", "Долучитися", SITE + "uk/contribute/"),
+    ("support", "Підтримати", SITE + "uk/about.html#support"),
 ]
 
 NAV_STYLE = """nav.site-nav{position:sticky;top:0;z-index:5;background:rgba(16,21,31,.94);backdrop-filter:blur(8px);border-bottom:1px solid #2e405a}
@@ -42,8 +44,10 @@ nav.site-nav .site-links a{color:#b6c3d4;text-decoration:none;font-size:.95rem;p
 nav.site-nav .site-links a:hover,nav.site-nav .site-links a[aria-current=page]{color:#fff}
 nav.site-nav a:focus-visible{outline:2px solid #4b9cf0;outline-offset:3px}
 /* Where the links need a second row (the Ukrainian ones sooner), the menu is too tall to keep stuck to the top: it would cover headings jumped to. */
-@media(max-width:860px){nav.site-nav{position:static}}
-@media(max-width:1080px){html:lang(uk) nav.site-nav{position:static}}
+@media(max-width:980px){nav.site-nav{position:static}}
+@media(max-width:1140px){html:lang(uk) nav.site-nav{position:static}}
+/* The Ukrainian links are longer: more room and less space between them keep them on one row. */
+html:lang(uk) nav.site-nav .site-nav-inner{max-width:1240px}html:lang(uk) nav.site-nav .site-links{column-gap:16px}
 @media(max-width:640px){nav.site-nav .site-nav-inner{padding:6px 16px;flex-direction:column;align-items:flex-start;gap:0}nav.site-nav .site-links{justify-content:flex-start;margin-left:0;column-gap:16px}nav.site-nav .site-links a{padding:10px 0}}
 /* A short screen (the Steam Deck's browser is about 914x520, a phone held sideways less) needs the room for reading: the menu scrolls away. */
 @media(max-height:600px){nav.site-nav{position:static}}
