@@ -1,6 +1,8 @@
+import io
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "devtools"))
@@ -18,3 +20,8 @@ class IndexNowTests(unittest.TestCase):
 
     def test_the_key_file_holds_the_key(self):
         self.assertEqual((ROOT / "docs" / f"{indexnow.KEY}.txt").read_text(), indexnow.KEY)
+
+    def test_the_sitemap_request_does_not_use_pythons_own_name(self):
+        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(b"")) as urlopen:
+            indexnow.main()
+        self.assertEqual(urlopen.call_args.args[0].get_header("User-agent"), "deckyhub-site")
