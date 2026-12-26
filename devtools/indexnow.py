@@ -23,8 +23,10 @@ def changed(sitemap: str, since: str) -> list[str]:
 
 def main() -> None:
     now = time.time()
-    # The query string gets past the copy of the sitemap cached from before this deploy.
-    with urllib.request.urlopen(f"https://{HOST}/sitemap.xml?{int(now)}", timeout=60) as response:
+    # The query string gets past the copy of the sitemap cached from before this deploy. The name is needed:
+    # Cloudflare answers 403 (error 1010) to Python's own.
+    sitemap = urllib.request.Request(f"https://{HOST}/sitemap.xml?{int(now)}", headers={"User-Agent": "deckyhub-site"})
+    with urllib.request.urlopen(sitemap, timeout=60) as response:
         urls = changed(response.read().decode("utf-8"), time.strftime("%Y-%m-%d", time.gmtime(now - 86400)))
     if not urls:
         print("No page changed since yesterday.")
