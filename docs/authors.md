@@ -68,6 +68,7 @@ If your plugin really needs one of them, say why in its README.
 - **DeckyHub:** open an issue or a pull request in [deckyhub-registry](https://github.com/mazillka/deckyhub-registry), or use the [registry editor](https://deckyhub.com/contribute/editor.html). The entry needs your repository (`owner/name`), the plugin's name as `plugin.json` reports it, a category and the asset filter. The registry's checks confirm the repository, exactly one matching ZIP per channel, and the name.
 - **Decky store:** if you distribute there only, set `"store": true` on your entry. DeckyHub still lists it, shows the Decky install steps and offers no GitHub download.
 - **Icon (optional):** to show a logo instead of your plugin's initials, open a pull request against `develop` in [deckyhub-registry](https://github.com/mazillka/deckyhub-registry) with a square PNG you have permission to share (up to 256 × 256 pixels and 64 KiB) at `registry/icons/<owner>/<repo>.png` (lowercase), add `"owner/repo"` to `registry/icons.json` in alphabetical order, and name the source of the artwork. DeckyHub loads icons only from its registry, never from authors' sites.
+- **README badge (optional):** once you are listed, copy a "Listed on DeckyHub" badge from "For the author: README badge" near the bottom of your plugin's page on deckyhub.com.
 
 ## 7. After you ship
 
