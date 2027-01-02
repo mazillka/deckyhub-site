@@ -30,7 +30,7 @@ Steam's footer shows these actions for whichever button is focused.
 
 ## Discover
 
-Discover opens on three shelves, **Most popular**, **Recently updated** and **New in DeckyHub**, under a row of category chips with how many plugins each holds. Tap a chip, or **See all** on a shelf, to browse the whole list, one compact row per plugin. The first time, a short welcome above the shelves says what DeckyHub does and how to stay safe.
+Discover opens on shelves, **Most popular**, **Rising this week**, **Recently updated** and **New in DeckyHub**, under a row of category chips with how many plugins each holds. Tap a chip, or **See all** on a shelf, to browse the whole list, one compact row per plugin. The first time, a short welcome above the shelves says what DeckyHub does and how to stay safe.
 
 Each card is color-coded (green once it's up to date, yellow when an update is available, red on an error) so you can spot what needs attention at a glance, and says **Checking…** while its latest release is still being looked up. Listed plugins also show their all-time downloads, GitHub stars and when they were last updated; the page header shows the total downloads. A card set to the pre-release **Channel** says so; stable is the default and isn't labelled. A plugin you can install or update has an **Install** or **Update** button on its card. Tap **⋯** beside it for the menu: **Manage** (pick a channel and version, then download the release asset you want), **Download ZIP**, **Release Page**, **Repository** and more.
 
