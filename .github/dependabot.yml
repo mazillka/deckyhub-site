@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # The workflows pin each action to a commit SHA; Dependabot moves the pin and its version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    target-branch: develop
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    target-branch: develop
