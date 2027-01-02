@@ -8,6 +8,7 @@ Every screen and setting, step by step. Short answers to common questions are on
 - [Discover](#discover)
 - [Search & Install](#search--install)
 - [Updates](#updates)
+- [Installed](#installed)
 - [Manage](#manage)
 - [Settings](#settings)
 - [Downloads](#downloads)
@@ -17,7 +18,7 @@ Every screen and setting, step by step. Short answers to common questions are on
 
 ## Controller buttons
 
-DeckyHub uses Steam's standard controller controls, plus extra shortcuts on every **Install** / **Update** button (on Discover and Updates cards, on **Search** results, in the [Manage](#manage) window, and for DeckyHub's own update):
+DeckyHub uses Steam's standard controller controls, plus extra shortcuts on every **Install** / **Update** button (and the **⋯** button on Discover, Updates and Installed cards, on **Search** results, in the [Manage](#manage) window, and for DeckyHub's own update):
 
 | Button | What it does |
 | --- | --- |
@@ -29,9 +30,9 @@ Steam's footer shows these actions for whichever button is focused.
 
 ## Discover
 
-Discover opens on three shelves, **Most popular**, **Recently updated** and **New in DeckyHub**, under a row of category chips with how many plugins each holds. Tap a chip, or **See all** on a shelf, to browse the whole list: as a compact list of every plugin (the default), or as a **Grid** of cards a page at a time (**L1** / **R1** turn the page). **Updates** and **Search** have the same **Grid** / **List** switch, and DeckyHub remembers your choice. The first time, a short welcome above the shelves says what DeckyHub does and how to stay safe.
+Discover opens on three shelves, **Most popular**, **Recently updated** and **New in DeckyHub**, under a row of category chips with how many plugins each holds. Tap a chip, or **See all** on a shelf, to browse the whole list, one compact row per plugin. The first time, a short welcome above the shelves says what DeckyHub does and how to stay safe.
 
-Each card is color-coded (green once it's up to date, yellow when an update is available, red on an error) so you can spot what needs attention at a glance, and says **Checking…** while its latest release is still being looked up. Listed plugins also show their all-time downloads, GitHub stars and when they were last updated; the page header shows the total downloads. A card set to the pre-release **Channel** says so; stable is the default and isn't labelled. Tap **Manage** on any card to pick a channel and version, then download the release asset you want.
+Each card is color-coded (green once it's up to date, yellow when an update is available, red on an error) so you can spot what needs attention at a glance, and says **Checking…** while its latest release is still being looked up. Listed plugins also show their all-time downloads, GitHub stars and when they were last updated; the page header shows the total downloads. A card set to the pre-release **Channel** says so; stable is the default and isn't labelled. Tap **⋯** on a card for its menu: **Install**, **Manage** (pick a channel and version, then download the release asset you want), **Download ZIP**, **Release Page**, **Repository** and more. A card with an update also has an **Update** button.
 
 ### Search, filters and sorting
 
@@ -98,11 +99,15 @@ Tracked repositories are listed in **Settings** → **Repositories**, where you 
 
 ## Updates
 
-Shows every tracked tool that's installed and has a newer release available, along with its installed and latest version. Update a plugin from its [Manage](#manage) window, or, when more than one Decky plugin is waiting, tap **Update All** to hand them all to Decky Loader's installer behind a single confirmation. A few plugins can't be updated in place because of a Decky Loader bug: **Update All** leaves them out, and their Manage window explains that DeckyHub removes the installed version before Decky installs the new one. The **Updates** button in the Quick Access Menu shows how many updates are waiting.
+Shows every tracked tool that's installed and has a newer release available, along with its installed and latest version. Update a plugin with the **Update** button on its card or from its [Manage](#manage) window, or, when more than one Decky plugin is waiting, tap **Update All** to hand them all to Decky Loader's installer behind a single confirmation. A few plugins can't be updated in place because of a Decky Loader bug: **Update All** leaves them out, and their Manage window explains that DeckyHub removes the installed version before Decky installs the new one. The **Updates** button in the Quick Access Menu shows how many updates are waiting.
+
+## Installed
+
+Your installed plugins in one place, with search, **Filters** (category) and sorting. In a card's **⋯** menu, **Disable** switches a plugin off in Decky Loader without removing it (DeckyHub stops offering its updates), and **Enable** switches it back on.
 
 ## Manage
 
-Tap **Manage** on any card in Discover or Updates to:
+Tap **⋯** on any card in Discover, Updates or Installed, then **Manage**, to:
 
 - pick the release **channel** and a specific **version**. **Stable** shows only stable releases; **Pre-release** shows every release, newest first, so a stable release that comes out after the last pre-release is still offered;
 - **Download ZIP**, open the **Release Page**, **Search YouTube** for the plugin (a plain search, so results may be unrelated), or **Check for Updates** for that app;
@@ -117,7 +122,7 @@ Settings is split into tabs; **L1** / **R1** switch between them.
 
 | Tab | What's in it |
 | --- | --- |
-| General | The language, and the display: Grid or List, Default or Compact density, items per row, plugin icons (on by default; only icons hosted in the DeckyHub registry are loaded, and the initials stay when there is none), navigation sound and haptics, hiding the Support Development button or Remote Control while it's off, whether DeckyHub has its own tab in Quick Access (off by default), and which Manage-window buttons to hide. |
+| General | The language, and the display: the Classic or Cards UI style (Cards is still being built), the Default, Compact or Large interface size, plugin icons (on by default; only icons hosted in the DeckyHub registry are loaded, and the initials stay when there is none), navigation sound and haptics, hiding the Support Development button or Remote Control while it's off, whether DeckyHub has its own tab in Quick Access (off by default), and which Manage-window buttons to hide. |
 | GitHub | An optional personal access token that raises GitHub's rate limit (see Troubleshooting). Type it, or load it from a text file in Downloads. Builds with GitHub sign-in set up also have Sign in with GitHub: DeckyHub shows a short code, you open github.com/login/device on any device (a QR code is there for your phone), enter it and approve, and DeckyHub saves the token it gets, with no token to create or copy. That token asks for no permissions: it only reads public data and lifts the rate limit. Revoke it any time under GitHub's Settings → Applications. |
 | Downloads | The download folder and the Overwrite Existing toggle (see Downloads). |
 | Repositories | Your tracked repositories, export and import, and Custom Registries (see Repositories). |
