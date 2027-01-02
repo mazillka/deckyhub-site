@@ -34,7 +34,7 @@ In Decky's settings (the gear icon), open Plugins, open the menu next to DeckyHu
 
 ### How do I update my plugins?
 
-The Updates screen lists every installed plugin that has a newer release. Update one from its Manage window, or tap Update All to update them all behind one confirmation.
+The Updates screen lists every installed plugin that has a newer release. Update one with the Update button on its card or from its Manage window (⋯ → Manage), or tap Update All to update them all behind one confirmation.
 
 ### Why doesn't a new release show up right away?
 
