@@ -42,7 +42,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.x"
-      - run: pip install pillow==13.0.0 markdown==3.7
+      - run: pip install pillow==13.0.0 markdown==3.11.5
       - run: python main/devtools/build-site.py _site
         env:
           # The release notes page reads DeckyHub's releases from the GitHub API.
