@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DeckyHub guide: every screen and setting</title>
-<meta name="description" content="How to use DeckyHub: controller buttons, Discover, badges, Search &amp; Install, Updates, Manage, Settings, Remote Install and keeping DeckyHub itself up to date.">
+<meta name="description" content="How to use DeckyHub: controller buttons, Discover, badges, Search &amp; Install, Updates, Installed, Manage, Settings, Remote Install and keeping DeckyHub itself up to date.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://deckyhub.com/guide.html">
 <link rel="alternate" hreflang="en" href="https://deckyhub.com/guide.html">
@@ -40,11 +40,11 @@ blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid var(--accent);ba
 <header>
 <h1>DeckyHub guide</h1>
 <p class="sub">Every screen and setting, step by step. Short answers to common questions are on the <a href="help.html">Help</a> page; installing is on the <a href="./#install">home page</a>.</p>
-<ul class="toc guide-toc" aria-label="On this page"><li><a href="#controller-buttons">Controller buttons</a></li><li><a href="#discover">Discover</a></li><li><a href="#search--install">Search &amp; Install</a></li><li><a href="#updates">Updates</a></li><li><a href="#manage">Manage</a></li><li><a href="#settings">Settings</a></li><li><a href="#downloads">Downloads</a></li><li><a href="#repositories">Repositories</a></li><li><a href="#remote-install-experimental">Remote Install (experimental)</a></li><li><a href="#keeping-deckyhub-itself-updated">Keeping DeckyHub itself updated</a></li></ul>
+<ul class="toc guide-toc" aria-label="On this page"><li><a href="#controller-buttons">Controller buttons</a></li><li><a href="#discover">Discover</a></li><li><a href="#search--install">Search &amp; Install</a></li><li><a href="#updates">Updates</a></li><li><a href="#installed">Installed</a></li><li><a href="#manage">Manage</a></li><li><a href="#settings">Settings</a></li><li><a href="#downloads">Downloads</a></li><li><a href="#repositories">Repositories</a></li><li><a href="#remote-install-experimental">Remote Install (experimental)</a></li><li><a href="#keeping-deckyhub-itself-updated">Keeping DeckyHub itself updated</a></li></ul>
 </header>
 
 <h2 id="controller-buttons">Controller buttons</h2>
-<p>DeckyHub uses Steam's standard controller controls, plus extra shortcuts on every <strong>Install</strong> / <strong>Update</strong> button (on Discover and Updates cards, on <strong>Search</strong> results, in the <a href="#manage">Manage</a> window, and for DeckyHub's own update):</p>
+<p>DeckyHub uses Steam's standard controller controls, plus extra shortcuts on every <strong>Install</strong> / <strong>Update</strong> button (and the <strong>⋯</strong> button on Discover, Updates and Installed cards, on <strong>Search</strong> results, in the <a href="#manage">Manage</a> window, and for DeckyHub's own update):</p>
 <table>
 <thead>
 <tr>
@@ -69,8 +69,8 @@ blockquote{margin:12px 0;padding:8px 16px;border-left:3px solid var(--accent);ba
 </table>
 <p>Steam's footer shows these actions for whichever button is focused.</p>
 <h2 id="discover">Discover</h2>
-<p>Discover opens on three shelves, <strong>Most popular</strong>, <strong>Recently updated</strong> and <strong>New in DeckyHub</strong>, under a row of category chips with how many plugins each holds. Tap a chip, or <strong>See all</strong> on a shelf, to browse the whole list: as a compact list of every plugin (the default), or as a <strong>Grid</strong> of cards a page at a time (<strong>L1</strong> / <strong>R1</strong> turn the page). <strong>Updates</strong> and <strong>Search</strong> have the same <strong>Grid</strong> / <strong>List</strong> switch, and DeckyHub remembers your choice. The first time, a short welcome above the shelves says what DeckyHub does and how to stay safe.</p>
-<p>Each card is color-coded (green once it's up to date, yellow when an update is available, red on an error) so you can spot what needs attention at a glance, and says <strong>Checking…</strong> while its latest release is still being looked up. Listed plugins also show their all-time downloads, GitHub stars and when they were last updated; the page header shows the total downloads. A card set to the pre-release <strong>Channel</strong> says so; stable is the default and isn't labelled. Tap <strong>Manage</strong> on any card to pick a channel and version, then download the release asset you want.</p>
+<p>Discover opens on three shelves, <strong>Most popular</strong>, <strong>Recently updated</strong> and <strong>New in DeckyHub</strong>, under a row of category chips with how many plugins each holds. Tap a chip, or <strong>See all</strong> on a shelf, to browse the whole list, one compact row per plugin. The first time, a short welcome above the shelves says what DeckyHub does and how to stay safe.</p>
+<p>Each card is color-coded (green once it's up to date, yellow when an update is available, red on an error) so you can spot what needs attention at a glance, and says <strong>Checking…</strong> while its latest release is still being looked up. Listed plugins also show their all-time downloads, GitHub stars and when they were last updated; the page header shows the total downloads. A card set to the pre-release <strong>Channel</strong> says so; stable is the default and isn't labelled. Tap <strong>⋯</strong> on a card for its menu: <strong>Install</strong>, <strong>Manage</strong> (pick a channel and version, then download the release asset you want), <strong>Download ZIP</strong>, <strong>Release Page</strong>, <strong>Repository</strong> and more. A card with an update also has an <strong>Update</strong> button.</p>
 <h3 id="search-filters-and-sorting">Search, filters and sorting</h3>
 <p>Search the list by name, repository, category or description, and open <strong>Filters</strong> to narrow it:</p>
 <ul>
@@ -199,9 +199,11 @@ Search results come straight from GitHub and nobody has reviewed them: not Decky
 </blockquote>
 <p>Tracked repositories are listed in <strong>Settings</strong> → <strong>Repositories</strong>, where you can remove them or export and import the list.</p>
 <h2 id="updates">Updates</h2>
-<p>Shows every tracked tool that's installed and has a newer release available, along with its installed and latest version. Update a plugin from its <a href="#manage">Manage</a> window, or, when more than one Decky plugin is waiting, tap <strong>Update All</strong> to hand them all to Decky Loader's installer behind a single confirmation. A few plugins can't be updated in place because of a Decky Loader bug: <strong>Update All</strong> leaves them out, and their Manage window explains that DeckyHub removes the installed version before Decky installs the new one. The <strong>Updates</strong> button in the Quick Access Menu shows how many updates are waiting.</p>
+<p>Shows every tracked tool that's installed and has a newer release available, along with its installed and latest version. Update a plugin with the <strong>Update</strong> button on its card or from its <a href="#manage">Manage</a> window, or, when more than one Decky plugin is waiting, tap <strong>Update All</strong> to hand them all to Decky Loader's installer behind a single confirmation. A few plugins can't be updated in place because of a Decky Loader bug: <strong>Update All</strong> leaves them out, and their Manage window explains that DeckyHub removes the installed version before Decky installs the new one. The <strong>Updates</strong> button in the Quick Access Menu shows how many updates are waiting.</p>
+<h2 id="installed">Installed</h2>
+<p>Your installed plugins in one place, with search, <strong>Filters</strong> (category) and sorting. In a card's <strong>⋯</strong> menu, <strong>Disable</strong> switches a plugin off in Decky Loader without removing it (DeckyHub stops offering its updates), and <strong>Enable</strong> switches it back on.</p>
 <h2 id="manage">Manage</h2>
-<p>Tap <strong>Manage</strong> on any card in Discover or Updates to:</p>
+<p>Tap <strong>⋯</strong> on any card in Discover, Updates or Installed, then <strong>Manage</strong>, to:</p>
 <ul>
 <li>pick the release <strong>channel</strong> and a specific <strong>version</strong>. <strong>Stable</strong> shows only stable releases; <strong>Pre-release</strong> shows every release, newest first, so a stable release that comes out after the last pre-release is still offered;</li>
 <li><strong>Download ZIP</strong>, open the <strong>Release Page</strong>, <strong>Search YouTube</strong> for the plugin (a plain search, so results may be unrelated), or <strong>Check for Updates</strong> for that app;</li>
@@ -222,7 +224,7 @@ Search results come straight from GitHub and nobody has reviewed them: not Decky
 <tbody>
 <tr>
 <td><strong>General</strong></td>
-<td>The language, and the display: <strong>Grid</strong> or <strong>List</strong>, <strong>Default</strong> or <strong>Compact</strong> density, items per row, plugin icons (on by default; only icons hosted in the DeckyHub registry are loaded, and the initials stay when there is none), navigation sound and haptics, hiding the Support Development button or Remote Control while it's off, whether DeckyHub has its own tab in Quick Access (off by default), and which Manage-window buttons to hide.</td>
+<td>The language, and the display: the <strong>Classic</strong> or <strong>Cards</strong> UI style (Cards is still being built), the <strong>Default</strong>, <strong>Compact</strong> or <strong>Large</strong> interface size, plugin icons (on by default; only icons hosted in the DeckyHub registry are loaded, and the initials stay when there is none), navigation sound and haptics, hiding the Support Development button or Remote Control while it's off, whether DeckyHub has its own tab in Quick Access (off by default), and which Manage-window buttons to hide.</td>
 </tr>
 <tr>
 <td><strong>GitHub</strong></td>
